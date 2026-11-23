@@ -1,0 +1,57 @@
+{
+  "script": "scripts/train_cnn_lstm_candidate.py",
+  "tahap": "6C-C1",
+  "model": "CNNLSTM",
+  "conv_channels": 32,
+  "kernel_size": 3,
+  "lstm_hidden_size": 32,
+  "created_at": "2026-05-18T13:26:18.799405",
+  "duration_sec": 26.65,
+  "parameters": {
+    "window": 30,
+    "epochs": 30,
+    "batch_size": 64,
+    "learning_rate": 0.001,
+    "patience": 5,
+    "conv_channels": 32,
+    "kernel_size": 3,
+    "lstm_hidden_size": 32,
+    "num_layers": 1,
+    "dropout": 0.0,
+    "device": "mps"
+  },
+  "data": {
+    "source": "supply_forecasting/artifacts/canonical_supply_daily.csv",
+    "rows": 6940,
+    "train_rows": 4748,
+    "val_rows": 1096,
+    "test_rows": 1096,
+    "target_source": "physical_estimate",
+    "pv_feature_count": 35,
+    "wt_feature_count": 35
+  },
+  "training": {
+    "pv_best_epoch": 9,
+    "pv_best_val_loss": 0.6569642573595047,
+    "pv_params": 11873,
+    "wt_best_epoch": 5,
+    "wt_best_val_loss": 0.20647537542561836,
+    "wt_params": 11873
+  },
+  "metrics": {
+    "pv_rmse": 27.224065528023164,
+    "pv_r2": 0.3183496622512165,
+    "pv_smape": 13.147861058769463,
+    "wt_rmse": 4.077773658025293,
+    "wt_r2": 0.5251209142383202,
+    "wt_smape": 177.72436773426853,
+    "total_rmse": 26.996329755084304,
+    "total_r2": 0.29634363711685363,
+    "total_smape": 12.723584875768024
+  },
+  "outputs": {
+    "predictions_csv": "output/tmp/cnn_lstm_candidate/cnn_lstm_candidate_predictions.csv",
+    "metrics_json": "output/tmp/cnn_lstm_candidate/cnn_lstm_candidate_metrics.json"
+  },
+  "status": "\u2705 SELESAI"
+}

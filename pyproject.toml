@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecoaims-adv-be"
+version = "0.1.0"
+description = "ECO-AIMS Advanced Backend (pipelines, APIs, dashboard services)"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["."]
+
+[tool.ruff]
+target-version = "py312"
+extend-exclude = [".venv", "venv", "build", "output"]
+
+[tool.ruff.lint]
+select = ["E", "F"]
+ignore = ["E402", "E501", "E701", "F401", "F403", "F405", "F541", "F841"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+  # Third-party: matplotlib/pyparsing deprecations
+  "ignore:.*parseString.*:DeprecationWarning:matplotlib.*",
+  "ignore:.*resetCache.*:DeprecationWarning:matplotlib.*",
+  "ignore:.*enablePackrat.*:DeprecationWarning:matplotlib.*",
+  # Third-party: reportlab AST NameConstant deprecation
+  "ignore:.*NameConstant is deprecated.*:DeprecationWarning:reportlab.*",
+]

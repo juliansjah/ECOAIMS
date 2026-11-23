@@ -1,0 +1,35 @@
+@startuml
+title Gambar 3.2. Diagram Alur End-to-End (Monitoring → Forecasting → Dispatch → Dashboard)
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+
+start
+:Akuisisi data per stream_id\n(sensor live dan/atau end-use demand + PV/WT);
+:Normalisasi & guardrail\n(timestamp, clamp SoC, padding histori);
+
+if (Forecasting dipakai?) then (Ya)
+  :Update histori per stream_id;
+  :Retrain model periodik (jika perlu);
+  :Prediksi demand/supply untuk horizon H;
+else (Tidak)
+  :Gunakan demand/supply yang tersedia;
+endif
+
+:Pilih optimizer_backend\n(hybrid | milp | rl);
+
+if (optimizer_backend = hybrid?) then (hybrid)
+  :Dispatch hybrid (heuristik/MPC-like);
+elseif (optimizer_backend = milp?) then (milp)
+  :Dispatch MILP (solver);
+else (rl)
+  :Dispatch RL (policy Q-learning);
+endif
+
+:Hitung schedule + KPI;
+:Persist ke dashboard state\n(/dashboard/dispatch, /dashboard/kpi);
+:FE mengambil hasil dan menampilkan\n(grafik + tabel + KPI);
+stop
+@enduml

@@ -1,0 +1,36 @@
+@startuml
+title Gambar 3.4. Skema Reinforcement Learning (Tabular Q-Learning) untuk Battery Dispatch
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+
+partition "Training (ε-greedy)" {
+  start
+  :Inisialisasi\nQ(s,a)=0, ε=ε0, α, γ, episodes=1..E;
+  :Episode loop (reset SOC awal);
+  :Bangun state\ns_t = discretize(SOC_t, net_demand_t, hour_t);
+  if (rand < ε ?) then (Eksplorasi)
+    :Pilih aksi acak a_t;
+  else (Eksploitasi)
+    :Pilih aksi greedy\nargmax_a Q(s_t,a);
+  endif
+  :Environment step + constraint\n(SoC min/max, limit charge/discharge, limit grid);
+  :Hitung reward\nr_t = -(w_c·cost + w_e·emission + w_u·unmet);
+  :Update Q\nQ(s,a) ← (1−α)Q(s,a)+α[r+γ max Q(s',·)];
+  :Update ε\nε = max(ε_min, ε·decay);
+  stop
+}
+
+partition "Inference/Deploy (greedy)" {
+  start
+  :Input kondisi operasi\n(demand/supply + SOC) dan Q terlatih;
+  :Untuk setiap timestep t:\nstate s_t;
+  :Aksi a_t = argmax_a Q(s_t,a)\n(ε=0);
+  :Environment step + output schedule\n(strategy=rl_q, reward, rl_action_level, KPI step);
+  :Agregasi KPI (total_cost, total_emission, total_unmet, final_soc);
+  :Persist ke /dashboard/dispatch\nFE menampilkan hasil;
+  stop
+}
+@enduml

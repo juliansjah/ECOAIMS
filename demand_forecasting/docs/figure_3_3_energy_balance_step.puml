@@ -1,0 +1,42 @@
+@startuml
+title Gambar 3.3. Neraca Energi dan Urutan Keputusan Dispatch per Timestep
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+
+start
+:Input t\nD_t, PV_t, WT_t, SOC_t, batas sistem, biaya/emisi;
+:Gunakan renewable terlebih dahulu\nRE_use = min(RE_pot, D_t)\nresidual = D_t - RE_use\nsurplus = RE_pot - RE_use;
+
+if (residual > 0 ?) then (Ya)
+  :Discharge baterai (jika SOC mencukupi)\nB_dis ≤ min(residual, P_dis_max·Δt, energi tersedia);
+  :Update SOC dan residual = residual - B_dis;
+  :Biofuel\nF ≤ min(residual, cap_biofuel·Δt);
+  :Update residual = residual - F;
+  :Grid import\nG_in ≤ min(residual, limit_grid·Δt);
+  :Unmet\nU = max(0, residual - G_in);
+else (Tidak)
+  :B_dis = 0;
+  :F = 0, G_in = 0, U = 0;
+endif
+
+if (surplus > 0 ?) then (Ya)
+  :Charge baterai (jika ada ruang SOC)\nB_ch ≤ min(surplus, P_ch_max·Δt, ruang SOC);
+  :Update SOC dan surplus = surplus - B_ch;
+  if (allow_grid_export ?) then (Ya)
+    :Grid export\nG_out ≤ min(surplus, limit_export·Δt);
+    :Curtailment\nCurt = surplus - G_out;
+  else (Tidak)
+    :G_out = 0;
+    :Curt = surplus;
+  endif
+else (Tidak)
+  :B_ch = 0, G_out = 0, Curt = 0;
+endif
+
+:Hitung metrik\ncost, emission, objective_score, renewable_fraction;
+:Simpan record schedule (t)\nuntuk agregasi KPI dan visualisasi;
+stop
+@enduml

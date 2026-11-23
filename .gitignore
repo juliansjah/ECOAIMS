@@ -1,0 +1,120 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.run/
+.scannerwork/
+.sonar/
+
+venv/
+.venv/
+*.zip
+
+*.egg-info/
+dist/
+build/
+
+output/
+.DS_Store
+logs/
+
+instruction/
+
+
+
+# Local datasets and generated data
+*.csv
+data/*.csv
+*.log
+output/
+.run/
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Local model artifacts
+models/*.pt
+models/*.pth
+models/*.pkl
+models/*.joblib
+models/*.onnx
+models/*.h5
+
+# Python environments and cache
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ECOAIMS local runtime artifacts
+artifacts/
+backend_data/
+debug.json
+*.save
+
+# Local generated environment snapshots
+requirements-frozen.txt
+requirements-host.txt
+
+# Local manual simulation script
+simulate.sh
+cek_auth_backend.py
+scripts/seed_auth_users.py
+
+# Temporary analysis outputs
+ANALYSIS_INDEX.md
+COMPREHENSIVE_CODE_ANALYSIS.md
+DETAILED_MODULE_ANALYSIS.md
+EXECUTIVE_SUMMARY.md
+*.bak
+*.backup
+.run/*.log
+output/
+cookies.txt
+curl.err
+
+# Development artifacts (local only)
+DEVELOPMENT_WORKFLOW.md
+README_ANALYSIS.md
+VISUAL_FLOWCHARTS_AND_DIAGRAMS.md
+docs/report_*.md
+eco-monitor.sh
+harus:
+
+# Local artifacts & notes
+app/
+docs/report_*.md
+task_progress_*.md
+
+# Experimental/Local benchmarks
+api/reports/benchmarking_v2/
+api/reports/benchmarking/*.py
+docs/AUTO_ANALYSIS_REPORT.md
+docs/BENCHMARKING_RESULTS_GUIDE.md
+docs/GRAFIK_API.md
+app_backup.py
+
+# --- ECOAIMS ai_forecast (24 Okt 2026): artefak RINGAN wajib ikut repo -------------
+# Dibutuhkan dashboard 2.21 dan kriteria kelulusan 3.28 (4): angka tabel laporan harus
+# dapat direproduksi dari artefak di repo pada clone baru. Model biner besar (hingga 78 MB
+# per berkas) TIDAK ikut; simpan terpisah (Git LFS / rilis) atau latih ulang.
+!ai_forecast/artifacts/
+ai_forecast/artifacts/model*_*/*.joblib
+ai_forecast/artifacts/model*_*/*.pt
+ai_forecast/artifacts/model*_*/*_prophet.json
+!ai_forecast/artifacts/**/*.csv
+!ai_forecast/data/S_2006_2024.csv
+
+# Rahasia & sampah lokal
+.env
+.env.*
+!.env.example
+=*
+
+.venv_old/

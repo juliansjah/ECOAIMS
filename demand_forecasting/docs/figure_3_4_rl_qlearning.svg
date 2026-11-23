@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860">
+  <defs>
+    <style>
+      .title { font: 700 26px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #111; }
+      .caption { font: 500 14px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #333; }
+      .panel { fill: #f7f7fb; stroke: #111827; stroke-width: 2; }
+      .box { fill: #ffffff; stroke: #111827; stroke-width: 1.8; }
+      .decision { fill: #fef9c3; stroke: #111827; stroke-width: 1.8; }
+      .label { font: 650 14px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #111; }
+      .small { font: 500 12px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #374151; }
+      .arrow { stroke: #111827; stroke-width: 2.2; fill: none; }
+    </style>
+    <marker id="arrowHead" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#111827"/>
+    </marker>
+  </defs>
+
+  <text x="60" y="60" class="title">Gambar 3.4. Skema Reinforcement Learning (Tabular Q-Learning) untuk Battery Dispatch</text>
+  <text x="60" y="92" class="caption">Kiri: proses training (ε-greedy) untuk memperbarui tabel Q. Kanan: inference/deploy menggunakan policy greedy (ε=0) untuk menghasilkan schedule dispatch.</text>
+
+  <rect x="70" y="130" width="620" height="670" rx="16" class="panel"/>
+  <text x="100" y="165" class="label">A) Training (ε-greedy)</text>
+
+  <rect x="100" y="190" width="560" height="75" rx="12" class="box"/>
+  <text x="125" y="222" class="label">Inisialisasi</text>
+  <text x="260" y="222" class="small">Q(s,a)=0, ε=ε0, α, γ, episode=1..E</text>
+
+  <rect x="100" y="285" width="560" height="85" rx="12" class="box"/>
+  <text x="125" y="318" class="label">Bangun state</text>
+  <text x="125" y="342" class="small">s_t = discretize(SOC_t, net_demand_t, hour_t)</text>
+
+  <polygon points="210,410 330,450 210,490 90,450" class="decision"/>
+  <text x="122" y="445" class="label">rand &lt; ε ?</text>
+  <text x="125" y="468" class="small">eksplorasi</text>
+
+  <rect x="370" y="405" width="290" height="85" rx="12" class="box"/>
+  <text x="395" y="438" class="label">Pilih aksi</text>
+  <text x="395" y="462" class="small">a_t = random atau argmax Q(s_t,·)</text>
+
+  <rect x="100" y="515" width="560" height="105" rx="12" class="box"/>
+  <text x="125" y="548" class="label">Environment step + constraint</text>
+  <text x="125" y="572" class="small">Terapkan a_t → (B_ch/B_dis), limit grid, SOC_min/max</text>
+  <text x="125" y="596" class="small">Hasil: cost_t, emission_t, unmet_t, SOC_{t+1}</text>
+
+  <rect x="100" y="640" width="560" height="95" rx="12" class="box"/>
+  <text x="125" y="673" class="label">Reward & update Q</text>
+  <text x="125" y="697" class="small">r_t = -(w_c·cost + w_e·emission + w_u·unmet)</text>
+  <text x="125" y="719" class="small">Q(s,a) ← (1−α)Q(s,a) + α[r + γ max Q(s',·)]</text>
+
+  <path d="M380,265 L380,285" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M380,370 L210,450" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M330,450 L370,448" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M515,490 L380,515" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M380,620 L380,640" class="arrow" marker-end="url(#arrowHead)"/>
+
+  <rect x="740" y="130" width="590" height="670" rx="16" class="panel"/>
+  <text x="770" y="165" class="label">B) Inference/Deploy (greedy)</text>
+
+  <rect x="770" y="190" width="530" height="85" rx="12" class="box"/>
+  <text x="795" y="223" class="label">Input kondisi operasi</text>
+  <text x="795" y="247" class="small">demand_t, PV_t, WT_t, SOC_t (per timestep), Q terlatih</text>
+
+  <rect x="770" y="300" width="530" height="85" rx="12" class="box"/>
+  <text x="795" y="333" class="label">Hitung state & pilih aksi</text>
+  <text x="795" y="357" class="small">s_t = discretize(·), a_t = argmax Q(s_t,·), ε = 0</text>
+
+  <rect x="770" y="410" width="530" height="110" rx="12" class="box"/>
+  <text x="795" y="443" class="label">Environment step + output schedule</text>
+  <text x="795" y="467" class="small">Hitung: B_ch/B_dis, grid_import/export, biofuel, unmet, SOC_{t+1}</text>
+  <text x="795" y="491" class="small">Simpan record: strategy=rl_q, reward, rl_action_level, KPI step</text>
+
+  <rect x="770" y="545" width="530" height="95" rx="12" class="box"/>
+  <text x="795" y="578" class="label">Agregasi KPI</text>
+  <text x="795" y="602" class="small">total_cost, total_emission, total_unmet, final_soc, dll</text>
+
+  <rect x="770" y="665" width="530" height="95" rx="12" class="box"/>
+  <text x="795" y="698" class="label">Persist & tampilkan</text>
+  <text x="795" y="722" class="small">Persist ke /dashboard/dispatch → FE menampilkan grafik + tabel</text>
+
+  <path d="M1035,275 L1035,300" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M1035,385 L1035,410" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M1035,520 L1035,545" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M1035,640 L1035,665" class="arrow" marker-end="url(#arrowHead)"/>
+</svg>

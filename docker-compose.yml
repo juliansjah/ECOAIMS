@@ -1,0 +1,40 @@
+# =============================================================================
+# ECOAIMS — Docker Compose (Backend + Frontend)
+# =============================================================================
+# Usage:
+#   1. Place this file in a deployment folder (e.g. ecoaims-deploy/).
+#   2. Clone both repos as subfolders:
+#        ecoaims-deploy/
+#        ├── docker-compose.yml
+#        ├── ECOAIMS_Adv_BE/       # backend repo
+#        └── ECOAIMS_Adv_FE/       # frontend repo
+#   3. docker-compose up --build
+# =============================================================================
+
+services:
+  backend:
+    build: .
+    ports:
+      - "8008:8008"
+    volumes:
+      - ./backend_data:/app/.run
+    env_file:
+      - .env
+    environment:
+      - SQLITE_PATH=/app/.run/ecoaims.db
+      - ECOAIMS_ALLOWED_ORIGINS=http://localhost:8050,http://127.0.0.1:8050,http://frontend:8050
+      - ECOAIMS_ENV=dev
+      - INDOOR_SENSOR_ENABLED=true
+      - INDOOR_CSV_ENABLED=true
+      - PRECOOLING_INDOOR_READ_ONLY=true
+    restart: unless-stopped
+
+  # frontend:
+  #   build: ./ECOAIMS_Adv_FE
+  #   ports:
+  #     - "8050:8050"
+  #   environment:
+  #     - ECOAIMS_API_BASE_URL=http://backend:8008
+  #   depends_on:
+  #     - backend
+  #   restart: unless-stopped

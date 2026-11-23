@@ -1,0 +1,286 @@
+{
+  "generated_at": "2026-10-24T12:55:19",
+  "item": "2.21",
+  "task_reference": "dayahead",
+  "rule": {
+    "per_variable": "rata-rata peringkat MAE (asc), RMSE (asc), R2 (desc) pada TEST dayahead pooled; seri -> MAE terkecil",
+    "single": "rata-rata skill relatif MAE/MAE seasonal-naive (pasangan sama) atas suhu & beban",
+    "baseline_check": "pemenang dinyatakan layak bila MAE < MAE seasonal-naive di pasangan sama"
+  },
+  "strategy": "per_variable",
+  "models_for_mpc": {
+    "temp": "model5_mlp",
+    "load": "model4_prophet"
+  },
+  "winners_per_variable": {
+    "temp": {
+      "model_name": "model5_mlp",
+      "model_number": 5,
+      "algorithm": "MLPRegressor scikit-learn (direct, 1 model per horizon; imputer+z-score dari train, early stopping di VAL)",
+      "mae": 0.44935742210509455,
+      "rmse": 0.6132802750493409,
+      "r2": 0.9466780172793351,
+      "beats_baseline": true,
+      "mae_on_baseline_pairs": 0.44935742210509455,
+      "baseline_seasonal_naive_mae": 0.6104509695782542,
+      "unit": "\u00b0C"
+    },
+    "load": {
+      "model_name": "model4_prophet",
+      "model_number": 4,
+      "algorithm": "Prophet (tren + musiman harian/mingguan/tahunan) + koreksi residual AR(1), ramalan bergulir tanpa refit",
+      "mae": 1.6415669922864162,
+      "rmse": 2.118088464888909,
+      "r2": 0.8230192242984229,
+      "beats_baseline": false,
+      "mae_on_baseline_pairs": 1.6789959069172682,
+      "baseline_seasonal_naive_mae": 1.325375723868271,
+      "unit": "kW"
+    }
+  },
+  "single_forecaster": "model2_lightgbm",
+  "ranking": {
+    "temp": [
+      {
+        "model_number": 5,
+        "model_name": "model5_mlp",
+        "algorithm": "MLPRegressor scikit-learn (direct, 1 model per horizon; imputer+z-score dari train, early stopping di VAL)",
+        "mae": 0.44935742210509455,
+        "rmse": 0.6132802750493409,
+        "r2": 0.9466780172793351,
+        "n": 630996,
+        "mae_on_baseline_pairs": 0.44935742210509455,
+        "baseline_seasonal_naive_mae": 0.6104509695782542,
+        "beats_baseline": true,
+        "relative_skill": 0.7361073116413341,
+        "rank_mae": 1.0,
+        "rank_rmse": 1.0,
+        "rank_r2": 1.0,
+        "score": 1.0,
+        "position": 1
+      },
+      {
+        "model_number": 3,
+        "model_name": "model3_lstm",
+        "algorithm": "LSTM/GRU PyTorch (window 24 jam, multi-output semua horizon sekaligus)",
+        "mae": 0.46840774945752484,
+        "rmse": 0.6293771331307639,
+        "r2": 0.9438421831511302,
+        "n": 630996,
+        "mae_on_baseline_pairs": 0.46840774945752484,
+        "baseline_seasonal_naive_mae": 0.6104509695782542,
+        "beats_baseline": true,
+        "relative_skill": 0.7673142853407808,
+        "rank_mae": 3.0,
+        "rank_rmse": 2.0,
+        "rank_r2": 2.0,
+        "score": 2.3333333333333335,
+        "position": 2
+      },
+      {
+        "model_number": 2,
+        "model_name": "model2_lightgbm",
+        "algorithm": "LGBMRegressor (direct, 1 model per horizon)",
+        "mae": 0.4665817172887288,
+        "rmse": 0.6344154126491386,
+        "r2": 0.9429394771203254,
+        "n": 630996,
+        "mae_on_baseline_pairs": 0.4665817172887288,
+        "baseline_seasonal_naive_mae": 0.6104509695782542,
+        "beats_baseline": true,
+        "relative_skill": 0.764323001421521,
+        "rank_mae": 2.0,
+        "rank_rmse": 3.0,
+        "rank_r2": 3.0,
+        "score": 2.6666666666666665,
+        "position": 3
+      },
+      {
+        "model_number": 1,
+        "model_name": "model1_xgboost",
+        "algorithm": "XGBRegressor (direct, 1 model per horizon)",
+        "mae": 0.468580012485094,
+        "rmse": 0.6363071652900092,
+        "r2": 0.9425986741338951,
+        "n": 630996,
+        "mae_on_baseline_pairs": 0.468580012485094,
+        "baseline_seasonal_naive_mae": 0.6104509695782542,
+        "beats_baseline": true,
+        "relative_skill": 0.7675964751253072,
+        "rank_mae": 4.0,
+        "rank_rmse": 4.0,
+        "rank_r2": 4.0,
+        "score": 4.0,
+        "position": 4
+      },
+      {
+        "model_number": 4,
+        "model_name": "model4_prophet",
+        "algorithm": "Prophet (tren + musiman harian/mingguan/tahunan) + koreksi residual AR(1), ramalan bergulir tanpa refit",
+        "mae": 0.7262853795270934,
+        "rmse": 0.9823113840432118,
+        "r2": 0.8631998257074386,
+        "n": 630996,
+        "mae_on_baseline_pairs": 0.7262853795270934,
+        "baseline_seasonal_naive_mae": 0.6104509695782542,
+        "beats_baseline": false,
+        "relative_skill": 1.1897521925943806,
+        "rank_mae": 5.0,
+        "rank_rmse": 5.0,
+        "rank_r2": 5.0,
+        "score": 5.0,
+        "position": 5
+      }
+    ],
+    "load": [
+      {
+        "model_number": 4,
+        "model_name": "model4_prophet",
+        "algorithm": "Prophet (tren + musiman harian/mingguan/tahunan) + koreksi residual AR(1), ramalan bergulir tanpa refit",
+        "mae": 1.6415669922864162,
+        "rmse": 2.118088464888909,
+        "r2": 0.8230192242984229,
+        "n": 3639,
+        "mae_on_baseline_pairs": 1.6789959069172682,
+        "baseline_seasonal_naive_mae": 1.325375723868271,
+        "beats_baseline": false,
+        "relative_skill": 1.2668074997004724,
+        "rank_mae": 1.0,
+        "rank_rmse": 1.0,
+        "rank_r2": 1.0,
+        "score": 1.0,
+        "position": 1
+      },
+      {
+        "model_number": 2,
+        "model_name": "model2_lightgbm",
+        "algorithm": "LGBMRegressor (direct, 1 model per horizon)",
+        "mae": 1.71237827700313,
+        "rmse": 2.2091301765802664,
+        "r2": 0.8074779309544194,
+        "n": 3639,
+        "mae_on_baseline_pairs": 1.7497845930701443,
+        "baseline_seasonal_naive_mae": 1.325375723868271,
+        "beats_baseline": false,
+        "relative_skill": 1.3202177779167286,
+        "rank_mae": 2.0,
+        "rank_rmse": 2.0,
+        "rank_r2": 2.0,
+        "score": 2.0,
+        "position": 2
+      },
+      {
+        "model_number": 1,
+        "model_name": "model1_xgboost",
+        "algorithm": "XGBRegressor (direct, 1 model per horizon)",
+        "mae": 1.8376768700946042,
+        "rmse": 2.3659053359991193,
+        "r2": 0.7791829357452911,
+        "n": 3639,
+        "mae_on_baseline_pairs": 1.8774368977710405,
+        "baseline_seasonal_naive_mae": 1.325375723868271,
+        "beats_baseline": false,
+        "relative_skill": 1.416531828643663,
+        "rank_mae": 3.0,
+        "rank_rmse": 3.0,
+        "rank_r2": 3.0,
+        "score": 3.0,
+        "position": 3
+      },
+      {
+        "model_number": 5,
+        "model_name": "model5_mlp",
+        "algorithm": "MLPRegressor scikit-learn (direct, 1 model per horizon; imputer+z-score dari train, early stopping di VAL)",
+        "mae": 2.35132868332866,
+        "rmse": 3.109817845669151,
+        "r2": 0.6184883476164516,
+        "n": 3639,
+        "mae_on_baseline_pairs": 2.267246525507091,
+        "baseline_seasonal_naive_mae": 1.325375723868271,
+        "beats_baseline": false,
+        "relative_skill": 1.7106443740269022,
+        "rank_mae": 4.0,
+        "rank_rmse": 4.0,
+        "rank_r2": 4.0,
+        "score": 4.0,
+        "position": 4
+      },
+      {
+        "model_number": 3,
+        "model_name": "model3_lstm",
+        "algorithm": "LSTM/GRU PyTorch (window 24 jam, multi-output semua horizon sekaligus)",
+        "mae": 2.9140580746704567,
+        "rmse": 3.6995669282857735,
+        "r2": 0.46006723705748265,
+        "n": 3639,
+        "mae_on_baseline_pairs": 2.6496997599443675,
+        "baseline_seasonal_naive_mae": 1.325375723868271,
+        "beats_baseline": false,
+        "relative_skill": 1.9992064983738307,
+        "rank_mae": 5.0,
+        "rank_rmse": 5.0,
+        "rank_r2": 5.0,
+        "score": 5.0,
+        "position": 5
+      }
+    ]
+  },
+  "ranking_single": [
+    {
+      "model_name": "model2_lightgbm",
+      "model_number": 2,
+      "per_variable": {
+        "temp": 0.764323001421521,
+        "load": 1.3202177779167286
+      },
+      "mean_relative_skill": 1.0422703896691248
+    },
+    {
+      "model_name": "model1_xgboost",
+      "model_number": 1,
+      "per_variable": {
+        "temp": 0.7675964751253072,
+        "load": 1.416531828643663
+      },
+      "mean_relative_skill": 1.0920641518844851
+    },
+    {
+      "model_name": "model5_mlp",
+      "model_number": 5,
+      "per_variable": {
+        "temp": 0.7361073116413341,
+        "load": 1.7106443740269022
+      },
+      "mean_relative_skill": 1.2233758428341182
+    },
+    {
+      "model_name": "model4_prophet",
+      "model_number": 4,
+      "per_variable": {
+        "temp": 1.1897521925943806,
+        "load": 1.2668074997004724
+      },
+      "mean_relative_skill": 1.2282798461474265
+    },
+    {
+      "model_name": "model3_lstm",
+      "model_number": 3,
+      "per_variable": {
+        "temp": 0.7673142853407808,
+        "load": 1.9992064983738307
+      },
+      "mean_relative_skill": 1.3832603918573056
+    }
+  ],
+  "warnings": [
+    "Ramalan beban listrik: model terbaik (model4_prophet, MAE 1.679 kW) BELUM mengalahkan baseline jam-yang-sama-kemarin (1.325 kW) di pasangan test yang sama."
+  ],
+  "missing_model_numbers": [],
+  "sources": [
+    "ai_forecast/artifacts/metrics_model1_xgboost.json",
+    "ai_forecast/artifacts/metrics_model2_lightgbm.json",
+    "ai_forecast/artifacts/metrics_model3_lstm.json",
+    "ai_forecast/artifacts/metrics_model4_prophet.json",
+    "ai_forecast/artifacts/metrics_model5_mlp.json"
+  ]
+}

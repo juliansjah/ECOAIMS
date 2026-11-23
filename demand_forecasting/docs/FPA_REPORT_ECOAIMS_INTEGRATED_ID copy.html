@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Laporan FPA Terintegrasi — ECOAIMS (FE+BE)</title>
+    <style>
+      :root {
+        --text: #111;
+        --muted: #555;
+        --border: #d0d7de;
+        --bg: #fff;
+        --code-bg: #f6f8fa;
+      }
+
+      html,
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji",
+          "Segoe UI Emoji";
+        line-height: 1.45;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      .page {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 28px 22px 44px;
+      }
+
+      h1,
+      h2,
+      h3 {
+        line-height: 1.25;
+        margin: 0.9em 0 0.35em;
+      }
+
+      h1 {
+        font-size: 26px;
+        margin-top: 0;
+      }
+
+      h2 {
+        font-size: 20px;
+        border-top: 1px solid var(--border);
+        padding-top: 16px;
+      }
+
+      h3 {
+        font-size: 16px;
+        color: var(--text);
+      }
+
+      p {
+        margin: 0.35em 0;
+      }
+
+      .meta {
+        margin: 12px 0 16px;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fafafa;
+      }
+
+      .meta strong {
+        display: inline-block;
+        min-width: 220px;
+      }
+
+      ul {
+        margin: 0.35em 0 0.35em 1.2em;
+      }
+
+      code,
+      pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+
+      pre {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 14px;
+        overflow: auto;
+        margin: 0.6em 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 10px 0 16px;
+        font-size: 13px;
+      }
+
+      th,
+      td {
+        border: 1px solid var(--border);
+        padding: 8px 9px;
+        vertical-align: top;
+      }
+
+      th {
+        background: #f6f8fa;
+        text-align: left;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .small {
+        font-size: 12px;
+      }
+
+      .nowrap {
+        white-space: nowrap;
+      }
+
+      .paths ul {
+        margin: 0;
+        padding-left: 16px;
+      }
+
+      .paths li {
+        margin: 0;
+      }
+
+      a {
+        color: #0b5fff;
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      @media print {
+        .page {
+          max-width: none;
+          padding: 0;
+          margin: 0;
+        }
+
+        @page {
+          size: A4;
+          margin: 16mm;
+        }
+
+        .meta,
+        pre {
+          page-break-inside: avoid;
+        }
+
+        h2,
+        h3 {
+          page-break-after: avoid;
+        }
+
+        a {
+          color: inherit;
+          text-decoration: none;
+        }
+
+        pre {
+          white-space: pre-wrap;
+          word-break: break-word;
+        }
+
+        table {
+          page-break-inside: auto;
+        }
+
+        tr {
+          page-break-inside: avoid;
+          page-break-after: auto;
+        }
+
+        th,
+        td,
+        code {
+          overflow-wrap: anywhere;
+          word-break: break-word;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <h1>Laporan Functional Point Analysis (FPA) Terintegrasi — ECOAIMS (FE+BE)</h1>
+      <div class="meta">
+        <p><strong>Tanggal penyusunan</strong> 2026-04-11</p>
+        <p><strong>Boundary (integrated application)</strong> FE (Dash UI) + BE (FastAPI) + storage/pipeline internal yang dikelola aplikasi</p>
+        <p><strong>URL akses user</strong> <code>http://127.0.0.1:8050/</code></p>
+        <p><strong>URL API kanonik</strong> <code>http://127.0.0.1:8008/</code></p>
+      </div>
+
+      <p>Dokumen ini menyajikan:</p>
+      <ul>
+        <li>Definisi boundary dan aturan hitung FPA yang dipakai (audit-friendly).</li>
+        <li>Inventori data functions (ILF/EIF) terintegrasi.</li>
+        <li>
+          Lampiran EP “besar” (Optimization/Precooling/KPI/Export) dengan <strong>DET terkunci dari respons nyata</strong> + <strong>SHA256 bukti</strong> + <strong>curl reproduksi</strong>.
+        </li>
+      </ul>
+
+      <h2>1) Acuan dan Definisi</h2>
+
+      <h3>1.1 Metode dan pembobotan</h3>
+      <p>Pembobotan mengikuti skema bobot Function Point (IFPUG) untuk 5 komponen:</p>
+      <ul>
+        <li>EI: Low=3, Avg=4, High=6</li>
+        <li>EO: Low=4, Avg=5, High=7</li>
+        <li>EQ: Low=3, Avg=4, High=6</li>
+        <li>ILF: Low=7, Avg=10, High=15</li>
+        <li>EIF: Low=5, Avg=7, High=10</li>
+      </ul>
+      <p>Kompleksitas ditentukan dari:</p>
+      <ul>
+        <li>Transaksional (EI/EO/EQ): DET dan FTR.</li>
+        <li>Data function (ILF/EIF): DET dan RET.</li>
+      </ul>
+
+      <h3>1.2 Definisi operasional (audit)</h3>
+      <ul>
+        <li><strong>EP (Elementary Process)</strong>: fungsi pada level tujuan pengguna (user goal), bukan jumlah endpoint internal.</li>
+        <li><strong>DET (Data Element Types)</strong>: elemen data unik yang user-recognizable yang melintasi boundary pada 1 EP.</li>
+        <li><strong>FTR (File Types Referenced)</strong>: jumlah ILF/EIF yang direferensikan EP (read dan/atau maintain).</li>
+        <li><strong>RET (Record Element Types)</strong>: sub-group logis dalam ILF/EIF.</li>
+      </ul>
+
+      <h3>1.3 Aturan hitung DET (yang digunakan untuk mengunci EP “besar”)</h3>
+      <p>Aturan ini dipakai untuk menghitung DET dari contoh respons nyata API:</p>
+      <ul>
+        <li>Leaf path = key terdalam (contoh <code>kpi.average_soc</code>, <code>artifacts.kpi_json</code>).</li>
+        <li>DET dihitung sebagai union: <code>DET_total = leaf(input) ∪ leaf(output)</code>.</li>
+        <li>Input untuk GET = query params yang dipakai; input untuk POST = JSON body request.</li>
+        <li>List/array: union struktur leaf dari <strong>maksimum 50 item pertama</strong>.</li>
+        <li>Dikecualikan dari perhitungan DET: <code>contract_manifest_id</code>, <code>contract_manifest_version</code>, <code>contract_manifest_hash</code>.</li>
+        <li>“DET path list (ringkas)” = 10 path teratas setelah sort lexicographic (deterministik).</li>
+      </ul>
+
+      <h2>2) Boundary Sistem (Terintegrasi)</h2>
+
+      <h3>2.1 Di dalam boundary</h3>
+      <ul>
+        <li>FE: UI Dashboard (Dash) sebagai kanal interaksi pengguna.</li>
+        <li>BE: FastAPI sebagai penyedia layanan/data/komputasi, termasuk kontrak endpoint.</li>
+        <li>Storage internal: DB <code>.run/ecoaims.db</code>, cache runtime, dan artefak <code>output/</code> yang dihasilkan/dikelola aplikasi.</li>
+      </ul>
+
+      <h3>2.2 Di luar boundary</h3>
+      <ul>
+        <li>Sumber data yang dipelihara sistem lain (mis. dataset historis CSV eksternal, sensor/BMS eksternal, broker MQTT eksternal) diperlakukan sebagai EIF (bila file/interface data) atau EI (bila input transaksi).</li>
+      </ul>
+
+      <h2>3) Data Functions (ILF/EIF) — Inventori Terintegrasi</h2>
+      <p class="muted small">
+        Angka RET/DET pada ILF/EIF adalah estimasi berbasis artefak code/config dan dapat “dikunci” lewat workshop data model bila dibutuhkan.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th class="nowrap">DF ID</th>
+            <th>Logical File</th>
+            <th class="nowrap">Type</th>
+            <th>Evidence/Storage</th>
+            <th class="nowrap">RET (asumsi)</th>
+            <th class="nowrap">DET (asumsi)</th>
+            <th>Kompleksitas</th>
+            <th class="nowrap">Bobot</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="nowrap">D1</td>
+            <td>Precooling Settings Store</td>
+            <td class="nowrap">ILF</td>
+            <td>
+              <a href="file:///Users/juliansyah/Documents/UNDIP/Disertasi/4.%20Apps/pythonProject/ECO_AIMS/ECOAIMS_Adv_BE%20v-4/precooling/config_models.py">config_models.py</a>,
+              <a href="file:///Users/juliansyah/Documents/UNDIP/Disertasi/4.%20Apps/pythonProject/ECO_AIMS/ECOAIMS_Adv_BE%20v-4/precooling/config_store.py">config_store.py</a>
+            </td>
+            <td class="nowrap">10</td>
+            <td class="nowrap">60</td>
+            <td>High</td>
+            <td class="nowrap">15</td>
+          </tr>
+          <tr>
+            <td class="nowrap">D2</td>
+            <td>Dashboard History Store (forecast/dispatch/kpi/alerts)</td>
+            <td class="nowrap">ILF</td>
+            <td>
+              <a href="file:///Users/juliansyah/Documents/UNDIP/Disertasi/4.%20Apps/pythonProject/ECO_AIMS/ECOAIMS_Adv_BE%20v-4/dashboard/monitoring.py">monitoring.py</a>,
+              <a href="file:///Users/juliansyah/Documents/UNDIP/Disertasi/4.%20Apps/pythonProject/ECO_AIMS/ECOAIMS_Adv_BE%20v-4/api/models.py">models.py</a>
+            </td>
+            <td class="nowrap">4</td>
+            <td class="nowrap">45</td>
+            <td>Avg</td>
+            <td class="nowrap">10</td>
+          </tr>
+          <tr>
+            <td class="nowrap">D3</td>
+            <td>Precooling Engine State &amp; Audit Store</td>
+            <td class="nowrap">ILF</td>
+            <td><a href="file:///Users/juliansyah/Documents/UNDIP/Disertasi/4.%20Apps/pythonProject/ECO_AIMS/ECOAIMS_Adv_BE%20v-4/precooling/service.py">service.py</a></td>
+            <td class="nowrap">2</td>
+            <td class="nowrap">30</td>
+            <td>Avg</td>
+            <td class="nowrap">10</td>
+          </tr>
+          <tr>
+            <td class="nowrap">D4</td>
+            <td>Live Energy Payload Store</td>
+            <td class="nowrap">ILF</td>
+            <td>
+              <a href="file:///Users/juliansyah/Documents/UNDIP/Disertasi/4.%20Apps/pythonProject/ECO_AIMS/ECOAIMS_Adv_BE%20v-4/api/routes/dashboard/monitoring_dashboard.py">monitoring_dashboard.py</a>
+            </td>
+            <td class="nowrap">2</td>
+            <td class="nowrap">20</td>
+            <td>Low</td>
+            <td class="nowrap">7</td>
+          </tr>
+          <tr>
+            <td class="nowrap">D5</td>
+            <td>Reports Repository (bundle/list/download/export)</td>
+            <td class="nowrap">ILF</td>
+            <td>
+              <a href="file:///Users/juliansyah/Documents/UNDIP/Disertasi/4.%20Apps/pythonProject/ECO_AIMS/ECOAIMS_Adv_BE%20v-4/api/routes/reports_files.py">reports_files.py</a>
+            </td>
+            <td class="nowrap">3</td>
+            <td class="nowrap">30</td>
+            <td>Avg</td>
+            <td class="nowrap">10</td>
+          </tr>
+          <tr>
+            <td class="nowrap">D6</td>
+            <td>QA Scorecard Store (per tanggal, json/csv)</td>
+            <td class="nowrap">ILF</td>
+            <td>
+              <a href="file:///Users/juliansyah/Documents/UNDIP/Disertasi/4.%20Apps/pythonProject/ECO_AIMS/ECOAIMS_Adv_BE%20v-4/api/routes/qa/scorecard.py">scorecard.py</a>
+            </td>
+            <td class="nowrap">2</td>
+            <td class="nowrap">30</td>
+            <td>Avg</td>
+            <td class="nowrap">10</td>
+          </tr>
+          <tr>
+            <td class="nowrap">D7</td>
+            <td>Calibration Export Artifacts</td>
+            <td class="nowrap">ILF</td>
+            <td>
+              <a href="file:///Users/juliansyah/Documents/UNDIP/Disertasi/4.%20Apps/pythonProject/ECO_AIMS/ECOAIMS_Adv_BE%20v-4/api/routes/calibration.py">calibration.py</a>
+            </td>
+            <td class="nowrap">1</td>
+            <td class="nowrap">20</td>
+            <td>Low</td>
+            <td class="nowrap">7</td>
+          </tr>
+          <tr>
+            <td class="nowrap">E1</td>
+            <td>Demand History Dataset (<code>D_2006_2024.csv</code>)</td>
+            <td class="nowrap">EIF</td>
+            <td>
+              <a href="file:///Users/juliansyah/Documents/UNDIP/Disertasi/4.%20Apps/pythonProject/ECO_AIMS/ECOAIMS_Adv_BE%20v-4/D_2006_2024.csv">D_2006_2024.csv</a>
+            </td>
+            <td class="nowrap">1</td>
+            <td class="nowrap">60</td>
+            <td>Avg</td>
+            <td class="nowrap">7</td>
+          </tr>
+          <tr>
+            <td class="nowrap">E2</td>
+            <td>Supply History Dataset (<code>S_2006_2024.csv</code>)</td>
+            <td class="nowrap">EIF</td>
+            <td>
+              <a href="file:///Users/juliansyah/Documents/UNDIP/Disertasi/4.%20Apps/pythonProject/ECO_AIMS/ECOAIMS_Adv_BE%20v-4/S_2006_2024.csv">S_2006_2024.csv</a>
+            </td>
+            <td class="nowrap">1</td>
+            <td class="nowrap">60</td>
+            <td>Avg</td>
+            <td class="nowrap">7</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>4) Lampiran Audit — EP “besar” dengan DET terkunci (snapshot respons nyata)</h2>
+
+      <h3>4.1 Metadata snapshot (reproducible)</h3>
+      <ul>
+        <li>
+          Snapshot generator:
+          <a href="file:///Users/juliansyah/Documents/UNDIP/Disertasi/4.%20Apps/pythonProject/ECO_AIMS/ECOAIMS_Adv_BE%20v-4/scripts/fpa_det_snapshot.py"
+            >fpa_det_snapshot.py</a
+          >
+        </li>
+        <li>
+          Snapshot output (JSON):
+          <a href="file:///Users/juliansyah/Documents/UNDIP/Disertasi/4.%20Apps/pythonProject/ECO_AIMS/ECOAIMS_Adv_BE%20v-4/.run/fpa_det_snapshot.json"
+            >.run/fpa_det_snapshot.json</a
+          >
+        </li>
+        <li>Parameter snapshot: <code>base_url=http://127.0.0.1:8008</code>, <code>sample_list_items=50</code>, <code>sample_paths_limit=10</code></li>
+      </ul>
+
+      <h3>4.2 Tabel EP “besar”</h3>
+      <p class="muted small">
+        Catatan: EP <code>T28</code> (job status) ditampilkan lebih dari 1 baris karena setiap <code>job_id</code> menghasilkan respons berbeda; SHA256 dapat berubah antar run karena status job dan timestamp.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th class="nowrap">EP ID</th>
+            <th>Endpoint</th>
+            <th class="nowrap">Type</th>
+            <th class="nowrap">FTR refs</th>
+            <th class="nowrap">DET_total</th>
+            <th>DET path list (ringkas, 10 contoh)</th>
+            <th class="nowrap">Response SHA256</th>
+            <th>curl_example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="nowrap">T18</td>
+            <td><code>GET /dashboard/kpi</code></td>
+            <td class="nowrap">EO</td>
+            <td class="nowrap">D2,D4</td>
+            <td class="nowrap">49</td>
+            <td class="paths">
+              <ul>
+                <li><code>alerts.code</code></li>
+                <li><code>alerts.context.field</code></li>
+                <li><code>alerts.context.renewable_fraction</code></li>
+                <li><code>alerts.context.threshold</code></li>
+                <li><code>alerts.message</code></li>
+                <li><code>alerts.severity</code></li>
+                <li><code>alerts.stream_id</code></li>
+                <li><code>alerts.timestamp</code></li>
+                <li><code>eui_numerator_source</code></li>
+                <li><code>kpi.average_soc</code></li>
+              </ul>
+            </td>
+            <td class="nowrap"><code>23e37e76263f8055451f7814391e288460fdb2f2b8d906bc25196cb368a83e6c</code></td>
+            <td class="small">
+              <code>curl -sS -X GET 'http://127.0.0.1:8008/dashboard/kpi' -G --data-urlencode 'stream_id=default' --data-urlencode 'tz=UTC'</code>
+            </td>
+          </tr>
+          <tr>
+            <td class="nowrap">T22</td>
+            <td><code>POST /dashboard/export</code></td>
+            <td class="nowrap">EO</td>
+            <td class="nowrap">D2,D5</td>
+            <td class="nowrap">14</td>
+            <td class="paths">
+              <ul>
+                <li><code>artifact_type</code></li>
+                <li><code>artifacts.alerts_json</code></li>
+                <li><code>artifacts.battery_soc_plot_png</code></li>
+                <li><code>artifacts.dispatch_csv</code></li>
+                <li><code>artifacts.dispatch_plot_png</code></li>
+                <li><code>artifacts.forecast_csv</code></li>
+                <li><code>artifacts.forecast_plot_png</code></li>
+                <li><code>artifacts.kpi_json</code></li>
+                <li><code>artifacts.snapshot_json</code></li>
+                <li><code>file_path</code></li>
+              </ul>
+            </td>
+            <td class="nowrap"><code>c73d25f36177b341a561c0b5cba655bfe4443a7c1248d643502b33f388343761</code></td>
+            <td class="small">
+              <code>curl -sS -X POST 'http://127.0.0.1:8008/dashboard/export' -H 'Content-Type: application/json' -d '{"stream_id": "default", "artifact_type": "greenship", "user": "audit", "time_range": null}'</code>
+            </td>
+          </tr>
+          <tr>
+            <td class="nowrap">T26</td>
+            <td><code>POST /api/optimizer/tuner/suggest</code></td>
+            <td class="nowrap">EO</td>
+            <td class="nowrap">-</td>
+            <td class="nowrap">26</td>
+            <td class="paths">
+              <ul>
+                <li><code>demand_total_kwh</code></li>
+                <li><code>effective_params.allow_grid_export</code></li>
+                <li><code>effective_params.charge_before_export</code></li>
+                <li><code>effective_params.objective_weight_comfort</code></li>
+                <li><code>effective_params.objective_weight_cost</code></li>
+                <li><code>effective_params.objective_weight_emission</code></li>
+                <li><code>effective_params.objective_weight_peak</code></li>
+                <li><code>effective_params.objective_weight_self_consumption</code></li>
+                <li><code>end_use_cols</code></li>
+                <li><code>meta.epsilon</code></li>
+              </ul>
+            </td>
+            <td class="nowrap"><code>2428bb35e0788a4733dc3ae43bc829dd033630f9f01769cdb2226c9d1b0833ee</code></td>
+            <td class="small">
+              <code>curl -sS -X POST 'http://127.0.0.1:8008/api/optimizer/tuner/suggest' -H 'Content-Type: application/json' -d '{"stream_id": "default", "optimizer_backend": "hybrid", "end_use_cols": ["HVAC", "Lighting", "Pump"], "soc": 0.55, "demand_total_kwh": 80.0, "renewable_potential_kwh": 20.0, "timestamp": "2026-04-11T11:43:19+00:00"}'</code>
+            </td>
+          </tr>
+          <tr>
+            <td class="nowrap">T27</td>
+            <td><code>POST /api/optimizer/policy/propose</code></td>
+            <td class="nowrap">EO</td>
+            <td class="nowrap">-</td>
+            <td class="nowrap">19</td>
+            <td class="paths">
+              <ul>
+                <li><code>demand_total_kwh</code></li>
+                <li><code>end_use_cols</code></li>
+                <li><code>meta.action_idx</code></li>
+                <li><code>meta.epsilon</code></li>
+                <li><code>meta.policy_backend</code></li>
+                <li><code>meta.strategy</code></li>
+                <li><code>ok</code></li>
+                <li><code>optimizer_backend</code></li>
+                <li><code>projected_action.battery_action_level</code></li>
+                <li><code>projected_action.biofuel_on</code></li>
+              </ul>
+            </td>
+            <td class="nowrap"><code>ca4750ed4983f2cba30277c67184505bccfef85af5647cc85f0f866b8433e1b0</code></td>
+            <td class="small">
+              <code>curl -sS -X POST 'http://127.0.0.1:8008/api/optimizer/policy/propose' -H 'Content-Type: application/json' -d '{"stream_id": "default", "optimizer_backend": "hybrid", "end_use_cols": ["HVAC", "Lighting", "Pump"], "soc": 0.55, "demand_total_kwh": 80.0, "renewable_potential_kwh": 20.0, "timestamp": "2026-04-11T11:43:19+00:00"}'</code>
+            </td>
+          </tr>
+          <tr>
+            <td class="nowrap">T29</td>
+            <td><code>POST /ai/optimizer/dispatch</code></td>
+            <td class="nowrap">EI</td>
+            <td class="nowrap">D2</td>
+            <td class="nowrap">72</td>
+            <td class="paths">
+              <ul>
+                <li><code>demand_row.HVAC</code></li>
+                <li><code>demand_row.Lighting</code></li>
+                <li><code>demand_row.Pump</code></li>
+                <li><code>demand_row.timestamp</code></li>
+                <li><code>effective_optimizer_config.allow_grid_export</code></li>
+                <li><code>effective_optimizer_config.battery_capacity_kwh</code></li>
+                <li><code>effective_optimizer_config.battery_charge_efficiency</code></li>
+                <li><code>effective_optimizer_config.battery_cycle_cost_per_kwh</code></li>
+                <li><code>effective_optimizer_config.battery_discharge_efficiency</code></li>
+                <li><code>effective_optimizer_config.battery_max_charge_kw</code></li>
+              </ul>
+            </td>
+            <td class="nowrap"><code>8a7bc5e66e3801dee3b51de4b02f7b8ad9484c66582d8158ab08277fdf4411dc</code></td>
+            <td class="small">
+              <code>curl -sS -X POST 'http://127.0.0.1:8008/ai/optimizer/dispatch' -H 'Content-Type: application/json' -d '{"stream_id": "default", "optimizer_backend": "hybrid", "end_use_cols": ["HVAC", "Lighting", "Pump"], "demand_row": {"timestamp": "2026-04-11T11:43:19+00:00", "HVAC": 10, "Lighting": 5, "Pump": 2}, "supply_row": {"timestamp": "2026-04-11T11:43:19+00:00", "PV_potential_kWh": 0, "WT_potential_kWh": 0}, "optimizer_config": {"grid_import_limit_kw": 80.0}}'</code>
+            </td>
+          </tr>
+          <tr>
+            <td class="nowrap">T30</td>
+            <td><code>POST /ai/optimizer/dispatch/batch</code></td>
+            <td class="nowrap">EI</td>
+            <td class="nowrap">D2</td>
+            <td class="nowrap">72</td>
+            <td class="paths">
+              <ul>
+                <li><code>demand_rows.HVAC</code></li>
+                <li><code>demand_rows.Lighting</code></li>
+                <li><code>demand_rows.Pump</code></li>
+                <li><code>demand_rows.timestamp</code></li>
+                <li><code>effective_optimizer_config.allow_grid_export</code></li>
+                <li><code>effective_optimizer_config.battery_capacity_kwh</code></li>
+                <li><code>effective_optimizer_config.battery_charge_efficiency</code></li>
+                <li><code>effective_optimizer_config.battery_cycle_cost_per_kwh</code></li>
+                <li><code>effective_optimizer_config.battery_discharge_efficiency</code></li>
+                <li><code>effective_optimizer_config.battery_max_charge_kw</code></li>
+              </ul>
+            </td>
+            <td class="nowrap"><code>ccb3a6c7b04a51483c004b0b5f00a360baca987cbf2feca95a288bd97b109880</code></td>
+            <td class="small">
+              <code>curl -sS -X POST 'http://127.0.0.1:8008/ai/optimizer/dispatch/batch' -H 'Content-Type: application/json' -d '{"stream_id": "default", "optimizer_backend": "hybrid", "end_use_cols": ["HVAC", "Lighting", "Pump"], "demand_rows": [{"timestamp": "2026-04-11T11:43:19+00:00", "HVAC": 10, "Lighting": 5, "Pump": 2}, {"timestamp": "2026-04-11T11:43:19+00:00", "HVAC": 11, "Lighting": 5, "Pump": 2}], "supply_rows": [{"timestamp": "2026-04-11T11:43:19+00:00", "PV_potential_kWh": 0, "WT_potential_kWh": 0}, {"timestamp": "2026-04-11T11:43:19+00:00", "PV_potential_kWh": 0, "WT_potential_kWh": 0}], "optimizer_config": {"grid_import_limit_kw": 80.0}}'</code>
+            </td>
+          </tr>
+          <tr>
+            <td class="nowrap">T28</td>
+            <td><code>GET /ai/optimizer/jobs/{job_id}</code></td>
+            <td class="nowrap">EQ</td>
+            <td class="nowrap">-</td>
+            <td class="nowrap">16</td>
+            <td class="paths">
+              <ul>
+                <li><code>job.completed_at</code></li>
+                <li><code>job.endpoint_key</code></li>
+                <li><code>job.error</code></li>
+                <li><code>job.job_id</code></li>
+                <li><code>job.last_dashboard_timestamp</code></li>
+                <li><code>job.mode</code></li>
+                <li><code>job.optimizer_backend</code></li>
+                <li><code>job.policy_snapshot</code></li>
+                <li><code>job.reason_code</code></li>
+                <li><code>job.requested_at</code></li>
+              </ul>
+            </td>
+            <td class="nowrap"><code>8d6204f504723148838607b7b8a455e1c203897291c51eadf6cb292796d210a2</code></td>
+            <td class="small">
+              <code>curl -sS 'http://127.0.0.1:8008/ai/optimizer/jobs/a97f20c8-de24-4cb4-a01c-246bb78c9b82'</code>
+            </td>
+          </tr>
+          <tr>
+            <td class="nowrap">T28</td>
+            <td><code>GET /ai/optimizer/jobs/{job_id}</code></td>
+            <td class="nowrap">EQ</td>
+            <td class="nowrap">-</td>
+            <td class="nowrap">16</td>
+            <td class="paths">
+              <ul>
+                <li><code>job.completed_at</code></li>
+                <li><code>job.endpoint_key</code></li>
+                <li><code>job.error</code></li>
+                <li><code>job.job_id</code></li>
+                <li><code>job.last_dashboard_timestamp</code></li>
+                <li><code>job.mode</code></li>
+                <li><code>job.optimizer_backend</code></li>
+                <li><code>job.policy_snapshot</code></li>
+                <li><code>job.reason_code</code></li>
+                <li><code>job.requested_at</code></li>
+              </ul>
+            </td>
+            <td class="nowrap"><code>58b34a34d549e3abf49f84b952c4c912cb5e622b63e037f60abe2d3979d7c75a</code></td>
+            <td class="small">
+              <code>curl -sS 'http://127.0.0.1:8008/ai/optimizer/jobs/587d1f1a-3a05-4b9c-98ab-a8f1add7ab3d'</code>
+            </td>
+          </tr>
+          <tr>
+            <td class="nowrap">T33</td>
+            <td><code>GET /api/precooling/status_v2</code></td>
+            <td class="nowrap">EO/EQ</td>
+            <td class="nowrap">D1,D3</td>
+            <td class="nowrap">51</td>
+            <td class="paths">
+              <ul>
+                <li><code>active</code></li>
+                <li><code>battery_charge_kwh</code></li>
+                <li><code>battery_discharge_kwh</code></li>
+                <li><code>battery_throughput_kwh</code></li>
+                <li><code>comfort_risk_pct</code></li>
+                <li><code>constraint_status</code></li>
+                <li><code>data_health</code></li>
+                <li><code>exergy.efficiency</code></li>
+                <li><code>exergy.input</code></li>
+                <li><code>exergy.loss</code></li>
+              </ul>
+            </td>
+            <td class="nowrap"><code>88da4fe7c47b51b88116ba5fa02d19d7db71505cbaa9be204489db56a0279e79</code></td>
+            <td class="small">
+              <code>curl -sS -X GET 'http://127.0.0.1:8008/api/precooling/status_v2' -G --data-urlencode 'zone_id=floor1_a'</code>
+            </td>
+          </tr>
+          <tr>
+            <td class="nowrap">T36</td>
+            <td><code>POST /api/precooling/simulate</code></td>
+            <td class="nowrap">EO</td>
+            <td class="nowrap">D1,D3</td>
+            <td class="nowrap">115</td>
+            <td class="paths">
+              <ul>
+                <li><code>audit_trail.action</code></li>
+                <li><code>audit_trail.backend</code></li>
+                <li><code>audit_trail.candidate_count</code></li>
+                <li><code>audit_trail.note</code></li>
+                <li><code>audit_trail.result</code></li>
+                <li><code>audit_trail.scenario</code></li>
+                <li><code>audit_trail.selected_index</code></li>
+                <li><code>audit_trail.status</code></li>
+                <li><code>audit_trail.timestamp</code></li>
+                <li><code>comparison.baseline.kpi.co2_reduction_kg</code></li>
+              </ul>
+            </td>
+            <td class="nowrap"><code>e1559c1f13b3871f4cf0e19b995dc51adf7f1de932d9453668f550763d0d31cd</code></td>
+            <td class="small">
+              <code>curl -sS -X POST 'http://127.0.0.1:8008/api/precooling/simulate' -H 'Content-Type: application/json' -d '{"zone_id": "floor1_a", "scenario": "optimized", "payload": {}}'</code>
+            </td>
+          </tr>
+          <tr>
+            <td class="nowrap">T37</td>
+            <td><code>POST /api/precooling/selector/preview</code></td>
+            <td class="nowrap">EO</td>
+            <td class="nowrap">D1</td>
+            <td class="nowrap">67</td>
+            <td class="paths">
+              <ul>
+                <li><code>audit_notes.backend</code></li>
+                <li><code>audit_notes.note</code></li>
+                <li><code>audit_notes.status</code></li>
+                <li><code>backend</code></li>
+                <li><code>candidates_count</code></li>
+                <li><code>constraint_check.battery_soc</code></li>
+                <li><code>constraint_check.humidity</code></li>
+                <li><code>constraint_check.hvac_capacity</code></li>
+                <li><code>constraint_check.temperature</code></li>
+                <li><code>fallback_recommended</code></li>
+              </ul>
+            </td>
+            <td class="nowrap"><code>e94a3024340d8bde60efba178efb47e9792c36e51f0194373a6ea0e304ccc50b</code></td>
+            <td class="small">
+              <code>curl -sS -X POST 'http://127.0.0.1:8008/api/precooling/selector/preview' -H 'Content-Type: application/json' -d '{"zone_id": "floor1_a", "payload": {}, "return_candidates": false}'</code>
+            </td>
+          </tr>
+          <tr>
+            <td class="nowrap">T45</td>
+            <td><code>GET /api/precooling/settings/default</code></td>
+            <td class="nowrap">EQ</td>
+            <td class="nowrap">D1</td>
+            <td class="nowrap">62</td>
+            <td class="paths">
+              <ul>
+                <li><code>default.advanced.enable_candidate_ranking_debug</code></li>
+                <li><code>default.advanced.enable_exergy_model</code></li>
+                <li><code>default.advanced.enable_experimental_scenario_runner</code></li>
+                <li><code>default.advanced.enable_latent_model</code></li>
+                <li><code>default.advanced.enable_psychrometric_diagnostics</code></li>
+                <li><code>default.building_parameters.ach_infiltration_rate</code></li>
+                <li><code>default.building_parameters.floor_area_m2</code></li>
+                <li><code>default.building_parameters.internal_gain_estimate_w_m2</code></li>
+                <li><code>default.building_parameters.shgc</code></li>
+                <li><code>default.building_parameters.thermal_mass_class</code></li>
+              </ul>
+            </td>
+            <td class="nowrap"><code>4a9ee047f8015f34ecc934afb48c1b2a26bd243f579d02f30d154740199d0e12</code></td>
+            <td class="small">
+              <code>curl -sS -X GET 'http://127.0.0.1:8008/api/precooling/settings/default'</code>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>5) Cara Reproduksi Snapshot (untuk audit)</h2>
+      <p>Jalankan:</p>
+      <pre><code>./.venv/bin/python scripts/fpa_det_snapshot.py \
+  --base-url http://127.0.0.1:8008 \
+  --sample-list-items 50 \
+  --sample-paths-limit 10 \
+  &gt; .run/fpa_det_snapshot.json</code></pre>
+      <p class="muted small">
+        Catatan: jika endpoint menghasilkan respons yang bergantung waktu/status (mis. <code>jobs/{job_id}</code>), hash dapat berubah antar pengambilan.
+        Untuk audit formal, simpan juga raw response (mis. <code>curl -sS ... &gt; file.json</code>) sebagai artefak pendukung.
+      </p>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,156 @@
+{
+  "generated_at": "2026-05-28T14:18:54.744556",
+  "dataset": "D_2006_2024.csv",
+  "gate_condition": {
+    "status": "PASS",
+    "violations": []
+  },
+  "git_tag": "demand-7a-audit-passed",
+  "timestamp_continuity": {
+    "total_records": 166560,
+    "expected_freq": "1h",
+    "min_ts": "2006-01-01 00:00:00",
+    "max_ts": "2024-12-31 23:00:00",
+    "gap_count": 0,
+    "gap_rate_pct": 0.0,
+    "duplicate_count": 0,
+    "continuity_status": "PASS"
+  },
+  "descriptive_stats": {
+    "numeric": {
+      "kWh_per_jam": {
+        "mean": 900.7924,
+        "median": 366.5412,
+        "std": 947.5079,
+        "min": 129.2619,
+        "max": 4127.8217,
+        "skewness": 1.1988,
+        "kurtosis": -0.1516
+      },
+      "suhu_jam": {
+        "mean": 29.2363,
+        "median": 29.2372,
+        "std": 2.423,
+        "min": 20.0467,
+        "max": 39.7563,
+        "skewness": 0.0075,
+        "kurtosis": -0.0792
+      },
+      "fraksi_beban_normalisasi": {
+        "mean": 0.0417,
+        "median": 0.0312,
+        "std": 0.0301,
+        "min": 0.008,
+        "max": 0.097,
+        "skewness": 0.5224,
+        "kurtosis": -1.145
+      }
+    },
+    "categorical": {
+      "tipe_hari": {
+        "weekday": 90936,
+        "sunday": 22944,
+        "saturday": 22920,
+        "friday": 22560,
+        "holiday": 7200
+      },
+      "musim": {
+        "kemarau": 83448,
+        "hujan": 83112
+      }
+    },
+    "physical_bounds_violations": {}
+  },
+  "missing_values": {
+    "kWh_per_jam": {
+      "n_missing": 0,
+      "missing_rate": 0.0,
+      "missing_pct": 0.0,
+      "pattern": "N/A (no missing)",
+      "status": "PASS"
+    },
+    "suhu_jam": {
+      "n_missing": 0,
+      "missing_rate": 0.0,
+      "missing_pct": 0.0,
+      "pattern": "N/A (no missing)",
+      "status": "PASS"
+    },
+    "fraksi_beban_normalisasi": {
+      "n_missing": 0,
+      "missing_rate": 0.0,
+      "missing_pct": 0.0,
+      "pattern": "N/A (no missing)",
+      "status": "PASS"
+    },
+    "overall_pass": true
+  },
+  "outliers": {
+    "kWh_per_jam": {
+      "iqr_outliers": 153,
+      "iqr_pct": 0.092,
+      "iqr_bounds": {
+        "lower": -1748.718,
+        "upper": 3621.394
+      },
+      "zscore_outliers": 48,
+      "zscore_pct": 0.029
+    },
+    "suhu_jam": {
+      "iqr_outliers": 950,
+      "iqr_pct": 0.57,
+      "iqr_bounds": {
+        "lower": 22.64,
+        "upper": 35.831
+      },
+      "zscore_outliers": 365,
+      "zscore_pct": 0.219
+    },
+    "fraksi_beban_normalisasi": {
+      "iqr_outliers": 0,
+      "iqr_pct": 0.0,
+      "iqr_bounds": {
+        "lower": -0.058,
+        "upper": 0.129
+      },
+      "zscore_outliers": 0,
+      "zscore_pct": 0.0
+    }
+  },
+  "stationarity": {
+    "adf": {
+      "statistic": -4.5686,
+      "p_value": 0.000148,
+      "is_stationary": "True",
+      "interpretation": "Stasioner (tolak H0 unit root)"
+    },
+    "kpss": {
+      "statistic": 9.2147,
+      "p_value": 0.01,
+      "is_stationary": "False",
+      "interpretation": "Non-stasioner (tolak H0)"
+    },
+    "verdict": "AMBIGUOUS_further_analysis_needed"
+  },
+  "split_summary": {
+    "train": {
+      "start": "2006-01-01",
+      "end": "2018-12-31",
+      "n_rows": 113929
+    },
+    "val": {
+      "start": "2019-01-01",
+      "end": "2021-12-31",
+      "n_rows": 26281
+    },
+    "test": {
+      "start": "2022-01-01",
+      "end": "2024-12-31",
+      "n_rows": 26281
+    }
+  },
+  "ashrae_thresholds": {
+    "cv_rmse_max": 30.0,
+    "nmbe_abs_max": 10.0
+  }
+}

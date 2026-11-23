@@ -1,0 +1,46 @@
+{
+  "title": "ECO-AIMS Report",
+  "subtitle": "Ringkasan Analisis Demand vs Supply",
+  "max_table_rows": 30,
+  "max_table_cols": 12,
+  "sections": [
+    {
+      "type": "text",
+      "title": "Ringkasan",
+      "value": "{summary_text}"
+    },
+    {
+      "type": "table",
+      "title": "Demand Report",
+      "dataframe": "demand_report_df"
+    },
+    {
+      "type": "table",
+      "title": "Supply Report",
+      "dataframe": "supply_report_df"
+    },
+    {
+      "type": "table",
+      "title": "Merge Report",
+      "dataframe": "merge_report_df"
+    },
+    {
+      "type": "page_break"
+    },
+    {
+      "type": "image",
+      "title": "Visualisasi Distribusi",
+      "path": "{distribution_png}"
+    },
+    {
+      "type": "image",
+      "title": "Visualisasi Korelasi",
+      "path": "{correlation_png}"
+    },
+    {
+      "type": "image",
+      "title": "Pola Missing",
+      "path": "{missing_png}"
+    }
+  ]
+}

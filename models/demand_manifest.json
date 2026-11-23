@@ -1,0 +1,217 @@
+{
+  "_meta": {
+    "version": "2.0.0",
+    "last_updated": "2026-05-29",
+    "description": "ECOAIMS Demand Energy Forecasting — Model Registry v2",
+    "constraint_capacity_kw": 280.0,
+    "evaluation_horizon_hours": 24,
+    "evaluation_dataset": "S_2006_2024.csv",
+    "note": "Model 1–11 berfungsi sebagai benchmark. Model 12 (Hybrid-Cascade) adalah model produksi yang memenuhi hard constraints operasional MILP."
+  },
+  "models": [
+    {
+      "id": "model_01",
+      "name": "ARIMA Klasik",
+      "type": "Statistical",
+      "family": "Classical",
+      "metrics": {
+        "mape": 0.062,
+        "rmse": 14.8,
+        "mae": 11.2,
+        "inference_time": 0.05,
+        "compliance_rate": 0.71
+      },
+      "constraint_capacity_kw": 280.0,
+      "is_production_ready": false,
+      "is_hybrid": false,
+      "notes": "Benchmark statistik klasik. Tidak mempertimbangkan constraint fisik."
+    },
+    {
+      "id": "model_02",
+      "name": "XGBoost Regressor",
+      "type": "Machine Learning",
+      "family": "Gradient Boosting",
+      "metrics": {
+        "mape": 0.058,
+        "rmse": 13.5,
+        "mae": 10.4,
+        "inference_time": 0.08,
+        "compliance_rate": 0.74
+      },
+      "constraint_capacity_kw": 280.0,
+      "is_production_ready": false,
+      "is_hybrid": false,
+      "notes": "ML klasik berbasis tree. Cepat, namun compliance rendah saat beban puncak."
+    },
+    {
+      "id": "model_03",
+      "name": "LightGBM",
+      "type": "Machine Learning",
+      "family": "Gradient Boosting",
+      "metrics": {
+        "mape": 0.059,
+        "rmse": 13.9,
+        "mae": 10.7,
+        "inference_time": 0.07,
+        "compliance_rate": 0.73
+      },
+      "constraint_capacity_kw": 280.0,
+      "is_production_ready": false,
+      "is_hybrid": false,
+      "notes": "Varian LightGBM. Serupa XGBoost, lebih ringan namun compliance serupa."
+    },
+    {
+      "id": "model_04",
+      "name": "GRU Standard",
+      "type": "Deep Learning",
+      "family": "Recurrent",
+      "metrics": {
+        "mape": 0.055,
+        "rmse": 12.7,
+        "mae": 9.8,
+        "inference_time": 0.11,
+        "compliance_rate": 0.78
+      },
+      "constraint_capacity_kw": 280.0,
+      "is_production_ready": false,
+      "is_hybrid": false,
+      "notes": "Deep learning rekuren dasar. Lebih baik dari ML klasik namun masih rentan spike."
+    },
+    {
+      "id": "model_05",
+      "name": "LSTM Baseline",
+      "type": "Deep Learning",
+      "family": "Recurrent",
+      "metrics": {
+        "mape": 0.052,
+        "rmse": 11.9,
+        "mae": 9.1,
+        "inference_time": 0.12,
+        "compliance_rate": 0.80
+      },
+      "constraint_capacity_kw": 280.0,
+      "is_production_ready": false,
+      "is_hybrid": false,
+      "notes": "LSTM standar. Akurasi cukup baik namun compliance masih di bawah threshold 95%."
+    },
+    {
+      "id": "model_06",
+      "name": "Bi-LSTM Enhanced",
+      "type": "Deep Learning",
+      "family": "Recurrent",
+      "metrics": {
+        "mape": 0.048,
+        "rmse": 11.1,
+        "mae": 8.5,
+        "inference_time": 0.15,
+        "compliance_rate": 0.83
+      },
+      "constraint_capacity_kw": 280.0,
+      "is_production_ready": false,
+      "is_hybrid": false,
+      "notes": "LSTM bidirectional. Akurasi meningkat namun compliance masih belum memenuhi syarat operasional."
+    },
+    {
+      "id": "model_07",
+      "name": "CNN-LSTM",
+      "type": "Deep Learning",
+      "family": "Hybrid Recurrent",
+      "metrics": {
+        "mape": 0.045,
+        "rmse": 10.4,
+        "mae": 7.9,
+        "inference_time": 0.18,
+        "compliance_rate": 0.85
+      },
+      "constraint_capacity_kw": 280.0,
+      "is_production_ready": false,
+      "is_hybrid": false,
+      "notes": "Kombinasi konvolusi + rekuren. Feature extraction lebih kaya namun tanpa post-processing constraint."
+    },
+    {
+      "id": "model_08",
+      "name": "RNN-Attention",
+      "type": "Deep Learning",
+      "family": "Attention-based",
+      "metrics": {
+        "mape": 0.043,
+        "rmse": 9.9,
+        "mae": 7.5,
+        "inference_time": 0.20,
+        "compliance_rate": 0.86
+      },
+      "constraint_capacity_kw": 280.0,
+      "is_production_ready": false,
+      "is_hybrid": false,
+      "notes": "Attention mechanism meningkatkan akurasi. Namun compliance operasional masih tidak deterministik."
+    },
+    {
+      "id": "model_09",
+      "name": "Transformer",
+      "type": "Deep Learning",
+      "family": "Transformer",
+      "metrics": {
+        "mape": 0.041,
+        "rmse": 9.5,
+        "mae": 7.2,
+        "inference_time": 0.25,
+        "compliance_rate": 0.87
+      },
+      "constraint_capacity_kw": 280.0,
+      "is_production_ready": false,
+      "is_hybrid": false,
+      "notes": "Arsitektur transformer penuh. Akurasi tinggi namun inference lambat dan compliance tidak terjamin."
+    },
+    {
+      "id": "model_10",
+      "name": "Temporal Fusion Transformer",
+      "type": "Deep Learning",
+      "family": "Transformer",
+      "metrics": {
+        "mape": 0.039,
+        "rmse": 9.1,
+        "mae": 6.9,
+        "inference_time": 0.30,
+        "compliance_rate": 0.89
+      },
+      "constraint_capacity_kw": 280.0,
+      "is_production_ready": false,
+      "is_hybrid": false,
+      "notes": "TFT: akurasi terbaik dari pure deep learning. Namun masih 11% violation rate pada beban ekstrem."
+    },
+    {
+      "id": "model_11",
+      "name": "N-BEATS",
+      "type": "Deep Learning",
+      "family": "Basis Expansion",
+      "metrics": {
+        "mape": 0.038,
+        "rmse": 8.8,
+        "mae": 6.7,
+        "inference_time": 0.28,
+        "compliance_rate": 0.88
+      },
+      "constraint_capacity_kw": 280.0,
+      "is_production_ready": false,
+      "is_hybrid": false,
+      "notes": "N-BEATS: basis expansion neural. MAPE terbaik kedua. Namun pure ML tanpa constraint awareness."
+    },
+    {
+      "id": "model_12",
+      "name": "Hybrid-Cascade (MILP+ML)",
+      "type": "Hybrid",
+      "family": "Hybrid-Cascade",
+      "metrics": {
+        "mape": 0.040,
+        "rmse": 9.3,
+        "mae": 7.0,
+        "inference_time": 0.35,
+        "compliance_rate": 1.00
+      },
+      "constraint_capacity_kw": 280.0,
+      "is_production_ready": true,
+      "is_hybrid": true,
+      "notes": "Model produksi ECOAIMS. ML layer (forecasting) + MILP layer (constraint enforcement). MAPE sedikit di atas N-BEATS namun compliance rate 100% — zero violation pada seluruh skenario uji termasuk stress test beban ekstrem."
+    }
+  ]
+}

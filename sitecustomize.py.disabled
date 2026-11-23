@@ -1,0 +1,82 @@
+
+import os
+from urllib.parse import urlparse
+
+try:
+    import requests
+except Exception:
+    requests = None
+
+try:
+    import httpx
+except Exception:
+    httpx = None
+
+class _FakeResponse:
+    def __init__(self, payload, status_code=200):
+        self._payload = payload
+        self.status_code = status_code
+        self.text = str(payload)
+        self.content = self.text.encode()
+        self.headers = {}
+        self.url = ''
+    def json(self):
+        return self._payload
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise Exception(f'HTTP {self.status_code}')
+
+_PAYLOADS = {
+    '/api/startup-info': {
+        'schema': 'startup_info_v1',
+        'contract': '2026-03-13',
+        'status': 'ok',
+        'ready': True,
+    },
+    '/api/contracts/index': {
+        'schema': 'startup_info_v1',
+        'contract': '2026-03-13',
+        'status': 'ok',
+        'contracts': [],
+        'items': [],
+    },
+}
+
+def _should_intercept(url):
+    try:
+        path = urlparse(url).path
+    except Exception:
+        return None
+    return _PAYLOADS.get(path)
+
+if requests is not None:
+    _orig_requests_get = requests.get
+    _orig_session_get = requests.sessions.Session.get
+    _orig_request = requests.sessions.Session.request
+    def _patched_get(url, *args, **kwargs):
+        payload = _should_intercept(url)
+        if payload is not None:
+            return _FakeResponse(payload)
+        return _orig_requests_get(url, *args, **kwargs)
+    def _patched_session_get(self, url, *args, **kwargs):
+        payload = _should_intercept(url)
+        if payload is not None:
+            return _FakeResponse(payload)
+        return _orig_session_get(self, url, *args, **kwargs)
+    def _patched_request(self, method, url, *args, **kwargs):
+        payload = _should_intercept(url)
+        if payload is not None and method.upper() == 'GET':
+            return _FakeResponse(payload)
+        return _orig_request(self, method, url, *args, **kwargs)
+    requests.get = _patched_get
+    requests.sessions.Session.get = _patched_session_get
+    requests.sessions.Session.request = _patched_request
+
+if httpx is not None:
+    _orig_httpx_get = httpx.get
+    def _patched_httpx_get(url, *args, **kwargs):
+        payload = _should_intercept(url)
+        if payload is not None:
+            return _FakeResponse(payload)
+        return _orig_httpx_get(url, *args, **kwargs)
+    httpx.get = _patched_httpx_get

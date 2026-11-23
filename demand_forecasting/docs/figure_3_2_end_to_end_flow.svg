@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+  <defs>
+    <style>
+      .title { font: 700 26px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #111; }
+      .caption { font: 500 14px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #333; }
+      .node { fill: #ffffff; stroke: #1f2937; stroke-width: 1.8; }
+      .node2 { fill: #f0f9ff; stroke: #1f2937; stroke-width: 1.8; }
+      .node3 { fill: #fef3c7; stroke: #1f2937; stroke-width: 1.8; }
+      .label { font: 650 14px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #111; }
+      .small { font: 500 12px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #374151; }
+      .arrow { stroke: #111827; stroke-width: 2.2; fill: none; }
+    </style>
+    <marker id="arrowHead" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#111827"/>
+    </marker>
+  </defs>
+
+  <text x="60" y="60" class="title">Gambar 3.2. Diagram Alur End-to-End (Monitoring → Forecasting → Dispatch → Dashboard)</text>
+  <text x="60" y="92" class="caption">Alur menggambarkan pipeline utama per stream_id: input data → (opsional) prediksi → optimasi dispatch (hybrid/MILP/RL) → KPI/schedule → persist → visualisasi.</text>
+
+  <rect x="140" y="140" width="1120" height="90" rx="14" class="node2"/>
+  <text x="170" y="175" class="label">1) Akuisisi Data (per stream_id)</text>
+  <text x="170" y="198" class="small">Data energi live/historis dan/atau beban end-use (HVAC, Lighting, Pump) serta potensi PV/WT.</text>
+
+  <rect x="140" y="260" width="1120" height="90" rx="14" class="node2"/>
+  <text x="170" y="295" class="label">2) Normalisasi & Guardrail</text>
+  <text x="170" y="318" class="small">Normalisasi timestamp, clamp SoC, dan stabilisasi histori (padding) agar dashboard dan KPI konsisten.</text>
+
+  <rect x="140" y="380" width="1120" height="110" rx="14" class="node"/>
+  <text x="170" y="415" class="label">3) Forecasting (Opsional)</text>
+  <text x="170" y="438" class="small">Model per stream_id diperbarui secara periodik; menghasilkan prediksi demand/supply horizon H.</text>
+  <text x="170" y="461" class="small">Jika tidak dipakai, optimizer menggunakan input demand/supply yang tersedia.</text>
+
+  <rect x="140" y="520" width="360" height="150" rx="14" class="node3"/>
+  <text x="170" y="555" class="label">4A) Dispatch Hybrid</text>
+  <text x="170" y="578" class="small">Heuristik/MPC-like:</text>
+  <text x="170" y="600" class="small">- aturan operasi + look-ahead</text>
+  <text x="170" y="622" class="small">- stabil & cepat untuk baseline</text>
+
+  <rect x="520" y="520" width="360" height="150" rx="14" class="node3"/>
+  <text x="550" y="555" class="label">4B) Dispatch MILP</text>
+  <text x="550" y="578" class="small">Optimasi deterministik:</text>
+  <text x="550" y="600" class="small">- solver MILP (SciPy)</text>
+  <text x="550" y="622" class="small">- constraint linear + objective</text>
+
+  <rect x="900" y="520" width="360" height="150" rx="14" class="node3"/>
+  <text x="930" y="555" class="label">4C) Dispatch RL (Q-learning)</text>
+  <text x="930" y="578" class="small">Policy diskrit baterai:</text>
+  <text x="930" y="600" class="small">- state: SoC, net demand, jam</text>
+  <text x="930" y="622" class="small">- reward: cost+emission+unmet</text>
+
+  <rect x="140" y="705" width="1120" height="90" rx="14" class="node2"/>
+  <text x="170" y="740" class="label">5) Hitung KPI & Persist ke Dashboard State</text>
+  <text x="170" y="763" class="small">Schedule per timestep + KPI agregat disimpan; FE mengambil data via endpoint /dashboard/* untuk visualisasi.</text>
+
+  <path d="M700,230 L700,260" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M700,350 L700,380" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M700,490 L320,520" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M700,490 L700,520" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M700,490 L1080,520" class="arrow" marker-end="url(#arrowHead)"/>
+
+  <path d="M320,670 L700,705" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M700,670 L700,705" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M1080,670 L700,705" class="arrow" marker-end="url(#arrowHead)"/>
+</svg>

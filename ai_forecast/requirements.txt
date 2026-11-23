@@ -1,0 +1,46 @@
+# ai_forecast/requirements.txt
+# Dependencies KHUSUS untuk proyek 5 model AI forecasting (item 2.1-2.21 tracker).
+#
+# pandas, numpy, scikit-learn, lightgbm, torch, matplotlib SUDAH ada di
+# requirements.txt UTAMA backend -- JANGAN install ulang / pin versi beda di sini,
+# supaya tidak bikin dependency conflict dengan modul lain (precooling, demand_forecasting).
+#
+# Install dengan: pip install -r ai_forecast/requirements.txt
+
+# GAP DITEMUKAN saat audit (16 Sept 2026): xgboost dipakai oleh model lama
+# endpoint ai-decision (precooling_trigger_model.joblib, precooling_setpoint_model.joblib)
+# TAPI TIDAK ADA di requirements.txt utama backend. Wajib ditambahkan di sini
+# karena Model #1 (item 2.9) butuh ini juga.
+xgboost>=2.0.0,<3.0.0
+
+# Model #2 forecasting (item 2.11) -- LightGBM. requirements.txt utama hanya menulis
+# lightgbm>=4.5.0, sehingga pip bisa memasang 4.7.x yang CRASH di Windows
+# ("Windows fatal exception: access violation" saat fit, ditemukan 12 Okt 2026).
+# Dikunci ke 4.6.0 (versi yang sama dengan FINAL_DELIVERABLES/requirements_BE.txt).
+lightgbm==4.6.0
+
+# Model #4 forecasting (item 2.16) -- dipilih PROPHET, bukan ARIMA/pmdarima,
+# karena Prophet lebih natural untuk data per-jam dengan multi-seasonality
+# (pola harian + pola tahunan) tanpa perlu differencing manual seperti ARIMA/SARIMAX.
+prophet>=1.1.5
+
+# joblib dipakai untuk simpan/load model (item 2.10, 2.12, dst). Sebenarnya
+# sudah otomatis terpasang sebagai dependency scikit-learn, tapi di-pin
+# eksplisit di sini supaya tidak diam-diam bergantung pada instalasi transitif.
+joblib>=1.4.0
+
+# ------------------------------------------------------------------
+# CATATAN Model #3 (LSTM/GRU, item 2.13-2.15) -- soal "pilih salah satu"
+# antara tensorflow vs torch (item 2.2):
+#
+# Backend ini SUDAH install torch>=2.4.0 (dipakai demand_forecasting untuk
+# LSTM/sequential model -- lihat demand_forecasting/scripts/train/train_sequential_7c.py
+# dan train_advanced_7d.py, keduanya import torch.utils.data.DataLoader)
+# DAN tensorflow>=2.16.1 juga sudah terpasang untuk modul lain.
+#
+# KEPUTUSAN: Model #3 kita (LSTM/GRU) akan PAKAI TORCH, konsisten dengan
+# demand_forecasting, supaya tidak menambah beban / konfigurasi GPU yang
+# berbeda untuk kasus forecasting time-series yang serupa. Tidak perlu
+# menambahkan baris apapun di file ini untuk torch/tensorflow -- keduanya
+# sudah ada di requirements.txt utama.
+# ------------------------------------------------------------------

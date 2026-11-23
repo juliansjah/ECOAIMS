@@ -1,0 +1,61 @@
+{
+  "test_name": "Tahap 3E-3E Regression Test Baseline dan Supply",
+  "verdict": "PASS",
+  "reason": "Siap lanjut ke persiapan DLinear.",
+  "endpoints": [
+    {
+      "endpoint": "Baseline Status",
+      "path": "/api/v1/forecast/supply/baseline/status",
+      "status_code": 200,
+      "valid_json": true,
+      "is_empty": false,
+      "summary": "Keys: ['artifacts_available', 'total_artifacts', 'missing_artifacts', 'artifact_dir', 'target_type', 'warning', 'manifest_available', 'leakage_guard']",
+      "notes": ""
+    },
+    {
+      "endpoint": "Baseline Leaderboard",
+      "path": "/api/v1/forecast/supply/baseline/leaderboard",
+      "status_code": 200,
+      "valid_json": true,
+      "is_empty": false,
+      "summary": "List of 8 items | Models: RandomForest, Ridge",
+      "notes": ""
+    },
+    {
+      "endpoint": "Baseline Test Pred",
+      "path": "/api/v1/forecast/supply/baseline/predictions/test",
+      "status_code": 200,
+      "valid_json": true,
+      "is_empty": false,
+      "summary": "List of 1096 items | Keys: ['date', 'pv_physical_kWh_day', 'wt_physical_kWh_day', 'total_physical_supply_kWh_day', 'ridge_pv_pred', 'random_forest_pv_pred']",
+      "notes": ""
+    },
+    {
+      "endpoint": "Baseline Manifest",
+      "path": "/api/v1/forecast/supply/baseline/manifest",
+      "status_code": 200,
+      "valid_json": true,
+      "is_empty": false,
+      "summary": "Keys: ['metadata', 'splits', 'features', 'models', 'outputs']",
+      "notes": ""
+    },
+    {
+      "endpoint": "Supply Leaderboard",
+      "path": "/api/v1/forecast/supply/leaderboard",
+      "status_code": 200,
+      "valid_json": true,
+      "is_empty": false,
+      "summary": "",
+      "notes": ""
+    },
+    {
+      "endpoint": "Supply Manifest",
+      "path": "/api/v1/forecast/supply/manifest",
+      "status_code": 200,
+      "valid_json": true,
+      "is_empty": false,
+      "summary": "Keys: ['status', 'artifacts_root', 'target_source', 'generated_from', 'available_models', 'artifacts']",
+      "notes": ""
+    }
+  ]
+}

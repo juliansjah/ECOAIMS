@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860">
+  <defs>
+    <style>
+      .title { font: 700 26px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #111; }
+      .caption { font: 500 14px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #333; }
+      .box { fill: #ffffff; stroke: #111827; stroke-width: 1.8; }
+      .io { fill: #ecfeff; stroke: #111827; stroke-width: 1.8; }
+      .decision { fill: #fef9c3; stroke: #111827; stroke-width: 1.8; }
+      .label { font: 650 14px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #111; }
+      .small { font: 500 12px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #374151; }
+      .arrow { stroke: #111827; stroke-width: 2.2; fill: none; }
+    </style>
+    <marker id="arrowHead" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#111827"/>
+    </marker>
+  </defs>
+
+  <text x="60" y="60" class="title">Gambar 3.3. Neraca Energi dan Urutan Keputusan Dispatch per Timestep</text>
+  <text x="60" y="92" class="caption">Urutan keputusan mengikuti prinsip: renewable → baterai → biofuel → grid → unmet, serta charge-before-export (jika aktif) dan kontrol ekspor/c Curtailment.</text>
+
+  <rect x="90" y="140" width="1220" height="70" rx="14" class="io"/>
+  <text x="120" y="175" class="label">Input timestep t</text>
+  <text x="320" y="175" class="small">demand_t, PV_t, WT_t, SOC_t, batas grid/baterai, biaya & emisi</text>
+
+  <rect x="90" y="240" width="1220" height="80" rx="14" class="box"/>
+  <text x="120" y="272" class="label">Gunakan renewable terlebih dahulu</text>
+  <text x="120" y="296" class="small">RE_use = min(RE_pot, demand), residual = demand − RE_use, surplus = RE_pot − RE_use</text>
+
+  <polygon points="250,375 470,425 250,475 30,425" class="decision"/>
+  <text x="110" y="420" class="label">Residual &gt; 0 ?</text>
+  <text x="85" y="444" class="small">(defisit energi)</text>
+
+  <rect x="540" y="370" width="770" height="110" rx="14" class="box"/>
+  <text x="570" y="404" class="label">Discharge baterai (jika memungkinkan)</text>
+  <text x="570" y="428" class="small">B_dis ≤ min(residual, P_dis_max·Δt, energi tersedia dari SOC)</text>
+  <text x="570" y="452" class="small">Update SOC, residual ← residual − B_dis</text>
+
+  <rect x="540" y="500" width="770" height="110" rx="14" class="box"/>
+  <text x="570" y="534" class="label">Biofuel lalu Grid lalu Unmet</text>
+  <text x="570" y="558" class="small">F ≤ min(residual, cap_biofuel·Δt), residual ← residual − F</text>
+  <text x="570" y="582" class="small">G_in ≤ min(residual, limit_grid·Δt), unmet = max(0, residual − G_in)</text>
+
+  <polygon points="250,540 470,590 250,640 30,590" class="decision"/>
+  <text x="120" y="585" class="label">Surplus &gt; 0 ?</text>
+  <text x="95" y="609" class="small">(kelebihan RE)</text>
+
+  <rect x="540" y="630" width="770" height="110" rx="14" class="box"/>
+  <text x="570" y="664" class="label">Charge baterai → ekspor → curtail</text>
+  <text x="570" y="688" class="small">B_ch ≤ min(surplus, P_ch_max·Δt, ruang SOC), update SOC, surplus ← surplus − B_ch</text>
+  <text x="570" y="712" class="small">Jika allow_grid_export: G_out ≤ min(surplus, limit_export·Δt), curtail = surplus − G_out</text>
+
+  <rect x="90" y="770" width="1220" height="70" rx="14" class="io"/>
+  <text x="120" y="805" class="label">Output timestep t</text>
+  <text x="310" y="805" class="small">schedule: {grid_import_kwh, grid_export_kwh, battery_charge/discharge_kwh, soc, cost, emission, unmet}</text>
+
+  <path d="M700,210 L700,240" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M700,320 L250,400" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M700,320 L250,560" class="arrow" marker-end="url(#arrowHead)"/>
+
+  <path d="M470,425 L540,425" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M925,480 L925,500" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M925,610 L925,770" class="arrow" marker-end="url(#arrowHead)"/>
+
+  <path d="M470,590 L540,685" class="arrow" marker-end="url(#arrowHead)"/>
+</svg>

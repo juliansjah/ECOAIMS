@@ -1,0 +1,245 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import argparse
+import os
+import logging
+import json
+from ingestion.mqtt_adapter import MQTTAdapter
+from pipelines.data import pipeline
+from utils.output_utils import ensure_output_dirs, save_dataframe, save_json, output_path, save_parquet, save_report_pdf
+
+
+def _configure_optional_pyarrow() -> None:
+    try:
+        import pyarrow  # noqa: F401
+        pd.options.mode.string_storage = "pyarrow"
+        logging.info("pyarrow_enabled")
+    except Exception:
+        logging.info("pyarrow_unavailable_using_default_string_storage")
+
+
+def data_profiler(df):
+    profile = pd.DataFrame({
+        'column': df.columns,
+        'dtype': df.dtypes,
+        'non_null_count': df.notnull().sum(),
+        'null_count': df.isnull().sum(),
+        'unique_count': df.nunique(),
+        'mean': df.mean(numeric_only=True),
+        'std': df.std(numeric_only=True),
+        'min': df.min(numeric_only=True),
+        'max': df.max(numeric_only=True)
+    })
+    return profile
+
+
+def distribution_analyzer(df, column, save_path=None):
+    fig = plt.figure(figsize=(8,4))
+    sns.histplot(df[column], kde=True, bins=30)
+    plt.title(f'Distribution of {column}')
+    if save_path:
+        fig.savefig(save_path, bbox_inches="tight", dpi=150)
+        plt.close(fig)
+    else:
+        plt.show()
+
+
+def correlation_explorer(df, save_path=None):
+    corr_matrix = df.corr()
+    fig = plt.figure(figsize=(10,8))
+    sns.heatmap(corr_matrix, annot=True, fmt='.2f', cmap='coolwarm')
+    plt.title('Correlation Matrix')
+    if save_path:
+        fig.savefig(save_path, bbox_inches="tight", dpi=150)
+        plt.close(fig)
+    else:
+        plt.show()
+    return corr_matrix
+
+
+def detect_outliers(df, column):
+    q1 = df[column].quantile(0.25)
+    q3 = df[column].quantile(0.75)
+    iqr = q3 - q1
+    lower = q1 - 1.5 * iqr
+    upper = q3 + 1.5 * iqr
+    outliers = df[(df[column] < lower) | (df[column] > upper)]
+    print(f'Found {len(outliers)} outliers in column {column}')
+    return outliers
+
+
+def missing_data_analyzer(df, save_path=None):
+    missing_percent = df.isnull().mean() * 100
+    missing_summary = pd.DataFrame({
+        'column': df.columns,
+        'missing_percent': missing_percent
+    })
+    missing_summary = missing_summary.sort_values(by='missing_percent', ascending=False)
+    print(missing_summary)
+    fig = plt.figure(figsize=(10,6))
+    sns.heatmap(df.isnull(), cbar=False, yticklabels=False, cmap='viridis')
+    plt.title('Missing Data Pattern')
+    if save_path:
+        fig.savefig(save_path, bbox_inches="tight", dpi=150)
+        plt.close(fig)
+    else:
+        plt.show()
+    return missing_summary
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="ecoaims-adv")
+    parser.add_argument("--demand", default=os.getenv("ECOAIMS_DEMAND_PATH", "D_2006_2024.csv"))
+    parser.add_argument("--supply", default=os.getenv("ECOAIMS_SUPPLY_PATH", "S_2006_2024.csv"))
+    parser.add_argument("--mqtt-enable", action="store_true")
+    parser.add_argument("--mqtt-host", default=os.getenv("ECOAIMS_MQTT_HOST", ""))
+    parser.add_argument("--mqtt-port", type=int, default=int(os.getenv("ECOAIMS_MQTT_PORT", "1883")))
+    parser.add_argument("--mqtt-samples", type=int, default=int(os.getenv("ECOAIMS_MQTT_SAMPLES", "100")))
+    parser.add_argument("--mqtt-timeout", type=float, default=float(os.getenv("ECOAIMS_MQTT_TIMEOUT", "10")))
+    parser.add_argument("--summary", action="store_true")
+    parser.add_argument("--profile", action="store_true")
+    parser.add_argument("--output-dir", default=os.getenv("ECOAIMS_OUTPUT_DIR", "output"))
+    parser.add_argument("--save-summary", action="store_true")
+    parser.add_argument("--save-merged", action="store_true")
+    parser.add_argument("--save-plots", action="store_true")
+    parser.add_argument("--save-merged-parquet", action="store_true")
+    parser.add_argument("--parquet-compression", default=os.getenv("ECOAIMS_PARQUET_COMPRESSION", "zstd"))
+    parser.add_argument("--parquet-schema", default=os.getenv("ECOAIMS_PARQUET_SCHEMA", ""))
+    parser.add_argument("--preprocess-config", default=os.getenv("ECOAIMS_PREPROCESS_CONFIG", ""))
+    parser.add_argument("--save-report", action="store_true")
+    parser.add_argument("--report-template", default=os.getenv("ECOAIMS_REPORT_TEMPLATE", ""))
+    return parser
+
+
+def _load_json_if_exists(path: str) -> dict | None:
+    if not path:
+        return None
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+def _maybe_ingest_sensors(args) -> tuple[str, str]:
+    host = args.mqtt_host or os.getenv("ECOAIMS_MQTT_HOST", "")
+    enable = args.mqtt_enable or bool(host)
+    if not enable:
+        return args.demand, args.supply
+    try:
+        adapter_supply = MQTTAdapter(host=host, port=int(args.mqtt_port), topics=["ecoaims/supply/#"])
+        adapter_demand = MQTTAdapter(host=host, port=int(args.mqtt_port), topics=["ecoaims/demand/#"])
+        df_supply = adapter_supply.read(n_samples=int(args.mqtt_samples), timeout_sec=float(args.mqtt_timeout))
+        df_demand = adapter_demand.read(n_samples=int(args.mqtt_samples), timeout_sec=float(args.mqtt_timeout))
+        if len(df_supply) > 0 and len(df_demand) > 0:
+            ensure_output_dirs(args.output_dir)
+            supply_path = os.path.join(args.output_dir, "live_supply.csv")
+            demand_path = os.path.join(args.output_dir, "live_demand.csv")
+            df_supply.to_csv(supply_path, index=False)
+            df_demand.to_csv(demand_path, index=False)
+            logging.info("sensors_ingested")
+            return demand_path, supply_path
+        logging.info("sensors_empty_fallback")
+        return args.demand, args.supply
+    except Exception:
+        logging.exception("sensors_ingest_failed")
+        return args.demand, args.supply
+
+
+def _print_pipeline_reports(result: dict) -> None:
+    print("DEMAND_REPORT")
+    print(pd.Series(result["demand_report"]))
+    print("SUPPLY_REPORT")
+    print(pd.Series(result["supply_report"]))
+    print("MERGE_REPORT")
+    print(pd.Series(result["merge_report"]))
+
+
+def _handle_summary(args, result: dict) -> None:
+    if not args.summary:
+        return
+    print("SUMMARY")
+    print(pd.Series({k: v for k, v in result["summary"].items() if k not in {"describe", "correlation"}}))
+    if args.save_summary:
+        out = save_json(result["summary"], "summary", base=args.output_dir)
+        print(f"SUMMARY_SAVED: {out}")
+
+
+def _handle_profile(args, result: dict) -> None:
+    if not args.profile:
+        return
+    merged = result["merged_df"]
+    if merged is None or len(merged) == 0:
+        print("PROFILE_SKIPPED: merged_df is empty")
+        return
+    prof = data_profiler(merged)
+    print(prof)
+    numeric_cols = merged.select_dtypes(include=[np.number]).columns.tolist()
+    if numeric_cols:
+        if args.save_plots:
+            dist_path = output_path("distribution", "png", "visualizations", base=args.output_dir)
+            correlation_path = output_path("correlation", "png", "visualizations", base=args.output_dir)
+            distribution_analyzer(merged, numeric_cols[0], save_path=str(dist_path))
+            correlation_explorer(merged[numeric_cols], save_path=str(correlation_path))
+        else:
+            distribution_analyzer(merged, numeric_cols[0])
+            correlation_explorer(merged[numeric_cols])
+    if args.save_plots:
+        missing_path = output_path("missing", "png", "visualizations", base=args.output_dir)
+        missing_data_analyzer(merged, save_path=str(missing_path))
+    else:
+        missing_data_analyzer(merged)
+
+
+def _handle_outputs(args, result: dict) -> None:
+    if args.save_merged and result["merged_df"] is not None:
+        out = save_dataframe(result["merged_df"], "merged", fmt="csv", base=args.output_dir)
+        print(f"MERGED_SAVED: {out}")
+    if args.save_merged_parquet and result["merged_df"] is not None:
+        schema = _load_json_if_exists(args.parquet_schema)
+        out = save_parquet(
+            result["merged_df"],
+            "merged",
+            base=args.output_dir,
+            compression=args.parquet_compression,
+            schema=schema,
+        )
+        print(f"MERGED_PARQUET_SAVED: {out}")
+    if args.save_report:
+        context = {
+            "summary_text": str(result["summary"]),
+            "demand_report_df": pd.DataFrame([result["demand_report"]]),
+            "supply_report_df": pd.DataFrame([result["supply_report"]]),
+            "merge_report_df": pd.DataFrame([result["merge_report"]]),
+        }
+        if args.save_plots:
+            context["distribution_png"] = str(output_path("distribution", "png", "visualizations", base=args.output_dir))
+            context["correlation_png"] = str(output_path("correlation", "png", "visualizations", base=args.output_dir))
+            context["missing_png"] = str(output_path("missing", "png", "visualizations", base=args.output_dir))
+        out = save_report_pdf(
+            context,
+            name="report",
+            base=args.output_dir,
+            template_path=(args.report_template or None),
+        )
+        print(f"REPORT_SAVED: {out}")
+
+def main():
+    logging.basicConfig(level=os.getenv("ECOAIMS_LOG_LEVEL", "INFO"))
+    _configure_optional_pyarrow()
+    parser = _build_parser()
+    args = parser.parse_args()
+    try:
+        args.demand, args.supply = _maybe_ingest_sensors(args)
+        preprocess_config = _load_json_if_exists(args.preprocess_config)
+        result = pipeline(args.demand, args.supply, preprocess_config=preprocess_config)
+    except Exception:
+        logging.exception("pipeline_failed")
+        raise SystemExit(1)
+    ensure_output_dirs(args.output_dir)
+    _print_pipeline_reports(result)
+    _handle_summary(args, result)
+    _handle_profile(args, result)
+    _handle_outputs(args, result)
+
+
+if __name__ == '__main__':
+    main()

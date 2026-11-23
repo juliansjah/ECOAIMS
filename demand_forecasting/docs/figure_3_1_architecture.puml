@@ -1,0 +1,39 @@
+@startuml
+title Gambar 3.1. Arsitektur Sistem ECOAIMS Advanced (Backend–Frontend)
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam componentStyle rectangle
+
+rectangle "Frontend (FE)\nDashboard (Dash/Flask)" as FE {
+  [UI Tabs\nMonitoring | Forecast | Dispatch | RL Panel] as FE_UI
+  [Runtime Config\necoaims_api_base_url] as FE_CFG
+  [HTTP Client\nGET /api/startup-info\nGET /api/contracts/index\nGET /dashboard/*\nPOST /ai/*] as FE_HTTP
+}
+
+rectangle "Backend (BE)\nFastAPI Services" as BE {
+  [API Gateway\nValidation (Pydantic)\nRate limit (SlowAPI)] as BE_API
+  [Contract Registry\n/api/contracts/index] as BE_REG
+  [Monitoring Service\n/api/energy-data\n/dashboard/state] as BE_MON
+  [Forecasting Service\n/ai/forecast/*] as BE_FC
+  [Optimizer Dispatch\n/ai/optimizer/dispatch*\n(hybrid | milp | rl)] as BE_OPT
+  [Dashboard State Store\n(in-memory/service)] as BE_STATE
+  database "SQLite\n(SQLAlchemy)\napi/.run/ecoaims.db" as BE_DB
+}
+
+FE_HTTP --> BE_API : HTTP JSON
+BE_API --> BE_REG
+BE_API --> BE_MON
+BE_API --> BE_FC
+BE_API --> BE_OPT
+BE_MON --> BE_STATE : update
+BE_FC --> BE_STATE : update
+BE_OPT --> BE_STATE : persist schedule + KPI
+BE_API --> BE_DB : metadata/persistence
+
+BE_API --> FE_HTTP : responses
+FE_CFG --> FE_HTTP : base_url
+FE_UI --> FE_HTTP : user actions
+@enduml

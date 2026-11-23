@@ -1,0 +1,13 @@
+{
+  "trigger_precision": 0.9989,
+  "trigger_recall": 0.9452,
+  "trigger_f1": 0.9713,
+  "trigger_accuracy": 0.9979,
+  "triggered_hours": 916,
+  "setpoint_mae": 0.0648,
+  "setpoint_rmse": 0.2053,
+  "setpoint_r2": 0.8032,
+  "setpoint_samples": 968,
+  "total_test_hours": 26304,
+  "test_year_range": "2022-2024"
+}

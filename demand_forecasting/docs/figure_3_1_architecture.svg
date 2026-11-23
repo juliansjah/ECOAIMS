@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="780" viewBox="0 0 1400 780">
+  <defs>
+    <style>
+      .title { font: 700 26px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #111; }
+      .caption { font: 500 14px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #333; }
+      .groupTitle { font: 700 18px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #111; }
+      .label { font: 600 14px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #111; }
+      .small { font: 500 12px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; fill: #333; }
+      .box { fill: #f7f7fb; stroke: #2b2b2b; stroke-width: 2; }
+      .subbox { fill: #ffffff; stroke: #2b2b2b; stroke-width: 1.6; }
+      .arrow { stroke: #1f2937; stroke-width: 2.2; fill: none; }
+      .dash { stroke-dasharray: 6 6; }
+    </style>
+    <marker id="arrowHead" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#1f2937"/>
+    </marker>
+  </defs>
+
+  <text x="60" y="60" class="title">Gambar 3.1. Arsitektur Sistem ECOAIMS Advanced (Backend–Frontend)</text>
+  <text x="60" y="92" class="caption">Diagram menunjukkan pemisahan peran: Frontend (Dashboard) memanggil API Backend; Backend menangani monitoring, forecasting, optimasi dispatch, dan penyimpanan state.</text>
+
+  <rect x="60" y="130" width="560" height="600" rx="16" class="box"/>
+  <text x="90" y="165" class="groupTitle">Frontend (FE) — Dashboard</text>
+  <rect x="90" y="195" width="500" height="160" rx="12" class="subbox"/>
+  <text x="115" y="228" class="label">UI Dashboard (Dash/Flask)</text>
+  <text x="115" y="254" class="small">- Tab Monitoring</text>
+  <text x="115" y="276" class="small">- Tab Forecast</text>
+  <text x="115" y="298" class="small">- Tab Dispatch/Optimizer</text>
+  <text x="115" y="320" class="small">- Panel bukti RL (opsional)</text>
+
+  <rect x="90" y="380" width="500" height="120" rx="12" class="subbox"/>
+  <text x="115" y="413" class="label">Runtime Config</text>
+  <text x="115" y="439" class="small">- ecoaims_api_base_url (canonical: http://127.0.0.1:8008)</text>
+  <text x="115" y="461" class="small">- Port FE (canonical: 8050)</text>
+
+  <rect x="90" y="525" width="500" height="170" rx="12" class="subbox"/>
+  <text x="115" y="558" class="label">HTTP Client</text>
+  <text x="115" y="584" class="small">- GET /api/startup-info, /api/contracts/index</text>
+  <text x="115" y="606" class="small">- GET /api/energy-data, /dashboard/*</text>
+  <text x="115" y="628" class="small">- POST /ai/forecast/*, /ai/optimizer/dispatch*</text>
+
+  <rect x="740" y="130" width="600" height="600" rx="16" class="box"/>
+  <text x="770" y="165" class="groupTitle">Backend (BE) — FastAPI Services</text>
+
+  <rect x="770" y="195" width="540" height="105" rx="12" class="subbox"/>
+  <text x="795" y="228" class="label">API Gateway + Contract Registry</text>
+  <text x="795" y="254" class="small">- /api/startup-info, /api/contracts/index</text>
+  <text x="795" y="276" class="small">- Validasi payload (Pydantic) & rate limiting (SlowAPI)</text>
+
+  <rect x="770" y="320" width="260" height="150" rx="12" class="subbox"/>
+  <text x="795" y="353" class="label">Monitoring</text>
+  <text x="795" y="379" class="small">- /api/energy-data</text>
+  <text x="795" y="401" class="small">- /dashboard/state</text>
+  <text x="795" y="423" class="small">- Guardrail SoC + padding histori</text>
+
+  <rect x="1050" y="320" width="260" height="150" rx="12" class="subbox"/>
+  <text x="1075" y="353" class="label">Forecasting</text>
+  <text x="1075" y="379" class="small">- /ai/forecast/multi-end-use</text>
+  <text x="1075" y="401" class="small">- model per stream_id</text>
+  <text x="1075" y="423" class="small">- baseline linear / opsi LSTM</text>
+
+  <rect x="770" y="490" width="540" height="165" rx="12" class="subbox"/>
+  <text x="795" y="523" class="label">Optimizer Dispatch</text>
+  <text x="795" y="549" class="small">- /ai/optimizer/dispatch, /ai/optimizer/dispatch/batch</text>
+  <text x="795" y="571" class="small">- backend: hybrid (heuristik), milp (deterministik), rl (Q-learning)</text>
+  <text x="795" y="593" class="small">- output: schedule + KPI → persist ke dashboard state</text>
+  <text x="795" y="615" class="small">- mode batch: job async (202 Accepted)</text>
+
+  <rect x="770" y="675" width="320" height="40" rx="10" class="subbox"/>
+  <text x="795" y="701" class="small">Dashboard State Store (in-memory/service)</text>
+
+  <rect x="1110" y="675" width="200" height="40" rx="10" class="subbox"/>
+  <text x="1125" y="701" class="small">SQLite (SQLAlchemy)</text>
+
+  <path d="M590,605 C675,605 670,248 760,248" class="arrow" marker-end="url(#arrowHead)"/>
+  <text x="610" y="585" class="small">HTTP JSON</text>
+
+  <path d="M1030,395 C1045,395 1035,395 1050,395" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M1030,395 C1030,395 1020,395 1030,395" class="arrow"/>
+
+  <path d="M900,300 L900,320" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M1180,300 L1180,320" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M1040,300 L1040,490" class="arrow dash" marker-end="url(#arrowHead)"/>
+  <text x="1050" y="410" class="small">forecast</text>
+
+  <path d="M900,470 L900,490" class="arrow" marker-end="url(#arrowHead)"/>
+  <text x="910" y="486" class="small">data</text>
+
+  <path d="M1040,655 L930,675" class="arrow" marker-end="url(#arrowHead)"/>
+  <text x="960" y="668" class="small">persist</text>
+
+  <path d="M1090,695 L1110,695" class="arrow" marker-end="url(#arrowHead)"/>
+  <text x="1040" y="692" class="small">metadata/state</text>
+</svg>
