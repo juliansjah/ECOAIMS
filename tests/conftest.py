@@ -1,3 +1,5 @@
+﻿import os
+os.environ.setdefault("ECOAIMS_OPS_WATCH_ENABLE", "0")  # matikan thread ops_watch saat tes
 # torch harus dimuat SEBELUM numpy/pandas/scikit-learn: di Windows, memuat torch setelah
 # library lain bisa gagal (access violation / WinError 1114 c10.dll, konflik runtime OpenMP).
 # Ditemukan 13 Okt 2026 saat test Model #3 (2.14). Diabaikan bila torch tidak ada.

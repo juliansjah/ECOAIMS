@@ -1,4 +1,4 @@
-# Perbandingan 5 model forecast (item 2.20) -- 2026-10-13T14:21:54
+# Perbandingan 5 model forecast (item 2.20) -- 2026-11-23T13:10:51
 
 Sumber: 5 file metrics_model*.json (fold TEST yang sama, evaluation.py yang sama). `*` = terbaik di kolom itu. Baris _baseline_ = tanpa ML, di pasangan test yang sama.
 

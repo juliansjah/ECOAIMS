@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-11-23T12:50:21",
+  "mode": "replay",
+  "zone": "floor2_a",
+  "backend": "mpc",
+  "logger_file": "CHA01001_bagian 4.XLS",
+  "logger_sha256": "e7b08f14cd6f1ebe4fde39d61f95561ca414d1becdacdfc679ac20d8d41a3bc7",
+  "weather_file": "S_2025_2026_ekstensi.csv",
+  "n_steps": 52,
+  "n_recommendations": 52,
+  "n_without_recommendation": 0,
+  "logger_gap_pct": 0.02,
+  "safety": {
+    "n_recommendations": 52,
+    "limits_c": [
+      18.0,
+      28.0
+    ],
+    "range_violations": 0,
+    "range_violation_times": [],
+    "rate_check": "tidak_diperiksa",
+    "rate_violations": null,
+    "passes": false
+  },
+  "csv": "output\\l0\\replay_nov2026\\l0_replay.csv"
+}

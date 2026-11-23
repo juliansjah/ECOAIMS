@@ -36,3 +36,15 @@ ds = l0.build_l0_dataset(times, df, recommender=None, mode="replay")
 - Formulir OB (`write_template`) ditahan sampai pembimbing menjawab apakah pencatatan perlu.
 
 Test: `tests/test_shadow_l0.py` (13).
+
+## Satu perintah: logger + cuaca -> MPC -> keluaran L0 (item 3.8)
+```
+python -m shadow.run_l0 --logger <CHA01001.XLS> --weather <S_2025_2026_ekstensi.csv> \
+    --start 2026-11-02 --end 2026-11-05 --out output/l0/replay_nov2026
+```
+Keluaran: `l0_replay.csv` (kolom `L0_COLUMNS`, hash logger per baris, `mode=replay`) dan `summary_replay.json`
+(kualitas logger, cek batas setpoint 18-28 °C; cek batas laju = `tidak_diperiksa` sampai pembimbing menetapkan angkanya).
+Tiap langkah hanya memakai data <= t0. Diuji di `tests/test_e2e_l0_pipeline.py` (logger asli CHA01001.XLS).
+Kondisi awal ruangan di jalur L0 = pembacaan logger terakhir <= t0 (item 3.19 untuk jalur L0).
+CATATAN: `prediksi_suhu_ruang_c` dan `prediksi_energi_kwh` berasal dari model termal bawaan engine yang BELUM
+dikalibrasi (tau bawaan 3,0 jam vs teramati ±1,7 jam; lihat tracker 3.37/3.40). Jangan dipakai sebagai angka penghematan.

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-24T12:55:19",
+  "generated_at": "2026-11-23T13:10:52",
   "item": "2.21",
   "task_reference": "dayahead",
   "rule": {
@@ -277,10 +277,10 @@
   ],
   "missing_model_numbers": [],
   "sources": [
-    "ai_forecast/artifacts/metrics_model1_xgboost.json",
-    "ai_forecast/artifacts/metrics_model2_lightgbm.json",
-    "ai_forecast/artifacts/metrics_model3_lstm.json",
-    "ai_forecast/artifacts/metrics_model4_prophet.json",
-    "ai_forecast/artifacts/metrics_model5_mlp.json"
+    "metrics_model1_xgboost.json",
+    "metrics_model2_lightgbm.json",
+    "metrics_model3_lstm.json",
+    "metrics_model4_prophet.json",
+    "metrics_model5_mlp.json"
   ]
 }
