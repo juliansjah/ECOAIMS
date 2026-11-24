@@ -35,3 +35,16 @@
 python -m shadow.run_l0 ... --params krke   (bawaan; --params bawaan untuk nilai engine lama)
 Parameter ada di precooling/krke_params.py. Tes: test_rh_calibrated.py, test_mpc_schedule_constraints.py,
 test_e2e_l0_pipeline.py, test_ai_forecast_targets_split.py.
+
+## Hasil latih ulang dengan split baru (24 Nov 2026, laptop)
+Suhu (uji 2023-2024, dayahead): MLP 0,452 °C (R2 0,952) terbaik, LightGBM 0,470, XGBoost 0,472, LSTM 0,486,
+Prophet 0,860. Baseline jam-sama-kemarin 0,598 °C: semua kecuali Prophet mengalahkan baseline.
+Beban (data 2026, tidak terpengaruh split NASA): Prophet 1,642 kW terbaik tetapi BELUM mengalahkan baseline
+1,325 kW. Pemilihan model tidak berubah: suhu = MLP, beban = Prophet, tunggal = LightGBM.
+
+## Kalender kerja untuk fitur beban (24 Nov 2026)
+Fitur beban sebelumnya menganggap semua Senin-Jumat hari kerja dan tidak punya daftar libur 2026.
+Padahal beban lt2 hari Jumat ±3 kW (Senin-Kamis ±13 kW) karena Jumat tidak WFO, dan ada 6 libur/cuti bersama
+dalam periode data beban (1, 14, 15, 27, 28 Mei, 1 dan 16 Juni). Kini: libur + cuti bersama SKB 3 Menteri 2026
+(ai_forecast/features/calendar_id.py) dipakai otomatis, dan Jumat sejak 2026 bukan hari kerja (is_workday).
+Data NASA 2006-2024 tidak berubah. Model beban perlu dilatih dan dievaluasi ulang.

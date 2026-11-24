@@ -42,6 +42,9 @@ def run_l0(logger_path, weather_path, start, end, out_dir, zone="floor2_a", back
     quality = il.quality_report(indoor)
     weather = load_measured_weather(weather_path)
 
+    if not holidays:
+        from ai_forecast.features.calendar_id import holiday_dates_2026
+        holidays = tuple(d.date() for d in holiday_dates_2026())
     days = pd.date_range(pd.Timestamp(start).normalize(), pd.Timestamp(end).normalize(), freq="D")
     times = [d + pd.Timedelta(hours=h) for d in days if d.dayofweek not in NON_WORKING_WEEKDAYS and d.date() not in set(holidays)
              for h in range(first_hour, last_hour + 1)]
@@ -100,8 +103,8 @@ def main(argv=None) -> int:
     ap.add_argument("--backend", default="mpc")
     ap.add_argument("--mode", default="replay", choices=l0.MODES)
     ap.add_argument("--max-rate", type=float, default=1.5, help="batas laju setpoint °C/jam (pembimbing: 1,0-1,5)")
-    ap.add_argument("--params", default="krke", choices=["krke", "bawaan"],
-                    help="krke = parameter empiris ruang KRKE (precooling/krke_params.py); bawaan = nilai engine lama")
+    ap.add_argument("--params", default="krke", choices=["krke", "krke_aws", "bawaan"],
+                    help="krke = parameter KRKE untuk cuaca NASA; krke_aws = untuk cuaca AWS lokal; bawaan = nilai engine lama")
     ap.add_argument("--calibration", default="manual", choices=["manual", "auto"],
                     help="manual = parameter tetap; auto = kalibrasi ulang otomatis tiap hari dari logger (kontrol adaptif)")
     a = ap.parse_args(argv)
@@ -112,9 +115,9 @@ def main(argv=None) -> int:
     from precooling.service import PrecoolingEngineService
 
     with tempfile.TemporaryDirectory() as tmp, isolated_precooling_config(tmp):
-        if a.params == "krke":
+        if a.params in ("krke", "krke_aws"):
             from precooling.krke_params import apply_krke
-            apply_krke(cs._CONFIG_SERVICE, a.zone)
+            apply_krke(cs._CONFIG_SERVICE, a.zone, weather_source="aws" if a.params == "krke_aws" else "nasa")
         svc = PrecoolingEngineService(output_dir=str(Path(tmp) / "engine"))
         s = run_l0(a.logger, a.weather, a.start, a.end, a.out, a.zone, a.backend, a.mode,
                    max_rate_c_per_h=a.max_rate, service=svc, calibration=a.calibration)

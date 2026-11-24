@@ -119,8 +119,11 @@ def test_scaler_fit_on_train_only(ds):
     assert np.abs(Z.mean(axis=0)).max() < 1e-4
     nonconst = s1.x_std != 1.0
     np.testing.assert_allclose(Z[:, nonconst].std(axis=0), 1.0, atol=1e-4)
-    # kolom konstan -> std dipaksa 1 (tidak dibagi nol)
-    assert "is_holiday" in ds.feature_cols and s1.x_std[ds.feature_cols.index("is_holiday")] == 1.0
+    # kolom konstan -> std dipaksa 1 (tidak dibagi nol). is_holiday kini terisi dari SKB 2026, jadi
+    # periksa kolom yang memang konstan di data latih.
+    import pandas as pd
+    const = [i for i, c in enumerate(ds.feature_cols) if pd.Series(ds.train[c]).nunique(dropna=True) <= 1]
+    assert all(s1.x_std[i] == 1.0 for i in const)
 
 
 def test_targets_scaled_nan_kept_and_inverse(ds, scaler):

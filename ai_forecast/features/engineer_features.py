@@ -54,6 +54,8 @@ def _rolling_min_periods(window: int) -> int:
     return max(1, window // 2)
 
 
+from ai_forecast.features.calendar_id import friday_no_wfo  # noqa: E402
+
 def _holiday_dates(df: pd.DataFrame, holiday_dates: Iterable | None) -> set:
     dates: set = set()
     if "tipe_hari" in df.columns:
@@ -79,11 +81,11 @@ def _calendar(idx: pd.DatetimeIndex, holidays: set) -> pd.DataFrame:
         "doy_sin": np.sin(2 * np.pi * doy / 365.25),
         "doy_cos": np.cos(2 * np.pi * doy / 365.25),
         "is_holiday": hol.astype(int),
-        "is_workday": ((dow < 5) & ~hol).astype(int),
+        "is_workday": ((dow < 5) & ~hol & ~np.asarray(friday_no_wfo(day))).astype(int),
         "is_rainy_season": idx.month.isin(RAINY_MONTHS).astype(int),
         "hours_to_occupancy": ((OCCUPANCY_HOUR - idx.hour) % 24).astype(int),
         "next_day_is_holiday": hol_next.astype(int),
-        "next_day_is_workday": ((ndow < 5) & ~hol_next).astype(int),
+        "next_day_is_workday": ((ndow < 5) & ~hol_next & ~np.asarray(friday_no_wfo(next_day))).astype(int),
     }, index=idx)
 
 

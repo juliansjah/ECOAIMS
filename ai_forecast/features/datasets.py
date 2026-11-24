@@ -78,8 +78,10 @@ def prepare_splits(task: Task, variable: Variable, root: str | Path | None = Non
     else:
         src = "<dataframe>"
     if variable == "load" and not holiday_dates and "tipe_hari" not in source_df.columns:
-        msg = ("Data beban 2026 tanpa daftar libur nasional: is_holiday = 0 untuk semua hari. "
-               "Isi holiday_dates (SKB 3 Menteri 2026) agar fitur libur benar.")
+        from ai_forecast.features.calendar_id import holiday_dates_2026
+        holiday_dates = holiday_dates_2026()          # SKB 3 Menteri 2026 (libur + cuti bersama)
+        msg = ("Data beban 2026: libur nasional + cuti bersama diambil otomatis dari SKB 3 Menteri 2026 "
+               "(ai_forecast/features/calendar_id.py); Jumat dianggap bukan hari kerja (tidak WFO).")
         warnings.warn(msg)
         notes.append(msg)
     data = build_dataset(source_df, task, variable, holiday_dates=holiday_dates)

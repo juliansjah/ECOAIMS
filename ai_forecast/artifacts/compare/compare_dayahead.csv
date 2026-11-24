@@ -1,8 +1,8 @@
 model,algorithm,temp_MAE,temp_RMSE,temp_R2,temp_n,load_MAE,load_RMSE,load_R2,load_n
-#1 model1_xgboost,"XGBRegressor (direct, 1 model per horizon)",0.4686,0.6363,0.9426,630996,1.8377,2.3659,0.7792,3639
-#2 model2_lightgbm,"LGBMRegressor (direct, 1 model per horizon)",0.4666,0.6344,0.9429,630996,1.7124,2.2091,0.8075,3639
-#3 model3_lstm,"LSTM/GRU PyTorch (window 24 jam, multi-output semua horizon sekaligus)",0.4684,0.6294,0.9438,630996,2.9141,3.6996,0.4601,3639
-#4 model4_prophet,"Prophet (tren + musiman harian/mingguan/tahunan) + koreksi residual AR(1), ramalan bergulir tanpa refit",0.7263,0.9823,0.8632,630996,1.6416,2.1181,0.8230,3639
-#5 model5_mlp,"MLPRegressor scikit-learn (direct, 1 model per horizon; imputer+z-score dari train, early stopping di VAL)",0.4494,0.6133,0.9467,630996,2.3513,3.1098,0.6185,3639
-baseline persistence (y(t0)),,2.7584,3.5493,-0.7860,630996,3.4888,5.1958,-0.0613,2387
-baseline seasonal-naive (jam sama kemarin),,0.6105,0.8163,0.9055,630996,1.3254,2.2389,0.7661,3255
+#1 model1_xgboost,"XGBRegressor (direct, 1 model per horizon)",0.4723,0.6364,0.9478,420756,1.6340,2.1077,0.8248,3639
+#2 model2_lightgbm,"LGBMRegressor (direct, 1 model per horizon)",0.4695,0.6334,0.9483,420756,1.6466,2.1109,0.8242,3639
+#3 model3_lstm,"LSTM/GRU PyTorch (window 24 jam, multi-output semua horizon sekaligus)",0.4857,0.6539,0.9449,420756,2.5488,3.1526,0.6079,3639
+#4 model4_prophet,"Prophet (tren + musiman harian/mingguan/tahunan) + koreksi residual AR(1), ramalan bergulir tanpa refit",0.8600,1.1227,0.8377,420756,1.6416,2.1181,0.8230,3639
+#5 model5_mlp,"MLPRegressor scikit-learn (direct, 1 model per horizon; imputer+z-score dari train, early stopping di VAL)",0.4521,0.6136,0.9515,420756,2.0725,2.6105,0.7312,3639
+baseline persistence (y(t0)),,2.8901,3.7252,-0.7874,420756,3.4888,5.1958,-0.0613,2387
+baseline seasonal-naive (jam sama kemarin),,0.5976,0.8012,0.9173,420756,1.3254,2.2389,0.7661,3255

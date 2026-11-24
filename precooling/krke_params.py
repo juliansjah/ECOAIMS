@@ -24,27 +24,33 @@ KRKE_BUILDING = {
     "equipment_w_m2": 15.0,          # literatur kantor, uji 10-25 (3.11)
     "internal_gain_w": 0.0,          # digantikan tiga sumber 3.11 (hindari hitung ganda)
 }
+# Versi untuk cuaca AWS BRIN Puspiptek (terukur lokal; ±2,5 °C lebih hangat dari NASA). Dikalibrasi pada
+# logger 12-28 Okt 2026 + AWS, uji 29 Okt-5 Nov: RMSE 0,64 K (versi NASA 0,71 K). Porsi panas ke udara
+# menempel di batas atas (0,97): parameter massa kurang teridentifikasi, perlu data lebih panjang.
+KRKE_BUILDING_AWS = {**KRKE_BUILDING, "thermal_tau_h": 3.03, "mass_capacity_kwh_per_k": 49.98,
+                     "mass_r_out_k_per_kw": 6.67, "air_gain_fraction": 0.97}
+
 KRKE_HVAC = {
     "cooling_capacity_limit_kw": 21.1,   # 2 unit x 10,55 kW (CS 100 L1); tipe unit KRKE belum dipastikan (3.27)
     "max_setpoint_rate_c_per_h": 1.5,    # pembimbing: 1,0-1,5 °C/jam
 }
 
 
-def krke_settings(base=None):
+def krke_settings(base=None, weather_source: str = "nasa"):
     from precooling.config_service import default_settings
 
     s = (base or default_settings()).model_copy(deep=True)
-    s.building = s.building.model_copy(update=KRKE_BUILDING)
+    s.building = s.building.model_copy(update=KRKE_BUILDING_AWS if weather_source == "aws" else KRKE_BUILDING)
     s.hvac = s.hvac.model_copy(update=KRKE_HVAC)
     return s
 
 
-def apply_krke(service=None, zone_id: str = "floor2_a"):
+def apply_krke(service=None, zone_id: str = "floor2_a", weather_source: str = "nasa"):
     """Simpan dan aktifkan parameter KRKE di layanan konfigurasi (bawaan: layanan global)."""
     import precooling.config_service as cs
 
     svc = service or cs._CONFIG_SERVICE
-    ok, errs = svc.save(krke_settings(), zone_id)
+    ok, errs = svc.save(krke_settings(weather_source=weather_source), zone_id)
     if not ok:
         raise ValueError(f"parameter KRKE ditolak validasi: {errs}")
     return svc.apply(zone_id)

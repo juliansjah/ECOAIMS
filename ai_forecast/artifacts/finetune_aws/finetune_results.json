@@ -1,0 +1,840 @@
+{
+  "generated_at": "2026-11-24T11:37:11",
+  "input_alignment": {
+    "ps_offset_kpa": -3.3400000000000034
+  },
+  "fine_tune_year": 2025,
+  "test_year": 2026,
+  "models": {
+    "model1_xgboost": {
+      "nowcast": {
+        "raw": {
+          "mae": 1.4785420001173235,
+          "rmse": 1.9349221934065624,
+          "r2": 0.6914144482469391,
+          "n": 44619
+        },
+        "fine_tuned_mos": {
+          "mae": 1.2323793289972569,
+          "rmse": 1.624450133823125,
+          "r2": 0.7824989566092282,
+          "n": 44619
+        },
+        "fine_tuned_residual": {
+          "mae": 1.0716687367744313,
+          "rmse": 1.4780461667126295,
+          "r2": 0.8199369612246109,
+          "n": 44619
+        },
+        "baseline_seasonal_naive": {
+          "mae": 1.1279925750928115,
+          "rmse": 1.6284117827467113,
+          "r2": 0.7806976531275804,
+          "n": 44445
+        },
+        "fine_tuned_on_baseline_pairs": {
+          "mae": 1.068173767608683,
+          "rmse": 1.4707412646510596,
+          "r2": 0.8211094652730908,
+          "n": 44445
+        },
+        "per_horizon_residual_mae": {
+          "y_outdoor_temp_c_h01": 0.6429736718790369,
+          "y_outdoor_temp_c_h02": 1.1420372246360364,
+          "y_outdoor_temp_c_h03": 1.1358629823002158,
+          "y_outdoor_temp_c_h04": 1.1187713590835047,
+          "y_outdoor_temp_c_h05": 1.1638896972423103,
+          "y_outdoor_temp_c_h06": 1.226676973322456
+        },
+        "hybrid_per_horizon": {
+          "mae": 1.0557864264699053,
+          "rmse": 1.4819627808372868,
+          "r2": 0.8189814134929703,
+          "n": 44619
+        },
+        "hybrid_on_baseline_pairs": {
+          "mae": 1.0522292788365457,
+          "rmse": 1.4746926687488033,
+          "r2": 0.8201469324708772,
+          "n": 44445
+        },
+        "hybrid_choice": {
+          "y_outdoor_temp_c_h01": "model",
+          "y_outdoor_temp_c_h02": "model",
+          "y_outdoor_temp_c_h03": "model",
+          "y_outdoor_temp_c_h04": "model",
+          "y_outdoor_temp_c_h05": "model",
+          "y_outdoor_temp_c_h06": "baseline"
+        },
+        "n_fine_tune_issues": 8232,
+        "n_test_issues": 7467,
+        "beats_baseline": true,
+        "hybrid_beats_baseline": true
+      },
+      "dayahead": {
+        "raw": {
+          "mae": 1.4933582227987887,
+          "rmse": 1.960500492664186,
+          "r2": 0.6833560883794313,
+          "n": 178260
+        },
+        "fine_tuned_mos": {
+          "mae": 1.242784796414397,
+          "rmse": 1.6429947835840284,
+          "r2": 0.7776128959193428,
+          "n": 178260
+        },
+        "fine_tuned_residual": {
+          "mae": 1.2025150970158875,
+          "rmse": 1.6093921158383602,
+          "r2": 0.7866164336979709,
+          "n": 178260
+        },
+        "baseline_seasonal_naive": {
+          "mae": 1.128225315942421,
+          "rmse": 1.6290115678679564,
+          "r2": 0.7806430864189402,
+          "n": 177564
+        },
+        "fine_tuned_on_baseline_pairs": {
+          "mae": 1.194972378068782,
+          "rmse": 1.593557366124779,
+          "r2": 0.7900874547866752,
+          "n": 177564
+        },
+        "per_horizon_residual_mae": {
+          "y_outdoor_temp_c_h01": 0.7107505207585892,
+          "y_outdoor_temp_c_h02": 1.0397863118866468,
+          "y_outdoor_temp_c_h03": 1.099921411523544,
+          "y_outdoor_temp_c_h04": 1.0922076355903243,
+          "y_outdoor_temp_c_h05": 1.1295203907344427,
+          "y_outdoor_temp_c_h06": 1.1968521367743141,
+          "y_outdoor_temp_c_h07": 1.1983432515375263,
+          "y_outdoor_temp_c_h08": 1.2316928135695273,
+          "y_outdoor_temp_c_h09": 1.1927738945532027,
+          "y_outdoor_temp_c_h10": 1.1563853076119182,
+          "y_outdoor_temp_c_h11": 1.2459829456998355,
+          "y_outdoor_temp_c_h12": 1.2416845910921155,
+          "y_outdoor_temp_c_h13": 1.2417349392230537,
+          "y_outdoor_temp_c_h14": 1.2959959892421935,
+          "y_outdoor_temp_c_h15": 1.2632314256735995,
+          "y_outdoor_temp_c_h16": 1.1909395838360677,
+          "y_outdoor_temp_c_h17": 1.2063999894230348,
+          "y_outdoor_temp_c_h18": 1.2590530459319003,
+          "y_outdoor_temp_c_h19": 1.2670964515764125,
+          "y_outdoor_temp_c_h20": 1.4256070473767517,
+          "y_outdoor_temp_c_h21": 1.3648028852035163,
+          "y_outdoor_temp_c_h22": 1.284146801048675,
+          "y_outdoor_temp_c_h23": 1.230408548682248,
+          "y_outdoor_temp_c_h24": 1.2972047628673875
+        },
+        "hybrid_per_horizon": {
+          "mae": 1.1246252033699047,
+          "rmse": 1.602501737078796,
+          "r2": 0.7884396639153157,
+          "n": 178260
+        },
+        "hybrid_on_baseline_pairs": {
+          "mae": 1.1167771783586327,
+          "rmse": 1.5865708827917142,
+          "r2": 0.7919240195694597,
+          "n": 177564
+        },
+        "hybrid_choice": {
+          "y_outdoor_temp_c_h01": "model",
+          "y_outdoor_temp_c_h02": "model",
+          "y_outdoor_temp_c_h03": "model",
+          "y_outdoor_temp_c_h04": "model",
+          "y_outdoor_temp_c_h05": "model",
+          "y_outdoor_temp_c_h06": "model",
+          "y_outdoor_temp_c_h07": "baseline",
+          "y_outdoor_temp_c_h08": "baseline",
+          "y_outdoor_temp_c_h09": "baseline",
+          "y_outdoor_temp_c_h10": "baseline",
+          "y_outdoor_temp_c_h11": "baseline",
+          "y_outdoor_temp_c_h12": "model",
+          "y_outdoor_temp_c_h13": "baseline",
+          "y_outdoor_temp_c_h14": "baseline",
+          "y_outdoor_temp_c_h15": "baseline",
+          "y_outdoor_temp_c_h16": "baseline",
+          "y_outdoor_temp_c_h17": "baseline",
+          "y_outdoor_temp_c_h18": "baseline",
+          "y_outdoor_temp_c_h19": "baseline",
+          "y_outdoor_temp_c_h20": "baseline",
+          "y_outdoor_temp_c_h21": "baseline",
+          "y_outdoor_temp_c_h22": "baseline",
+          "y_outdoor_temp_c_h23": "baseline",
+          "y_outdoor_temp_c_h24": "model"
+        },
+        "n_fine_tune_issues": 8268,
+        "n_test_issues": 7478,
+        "beats_baseline": false,
+        "hybrid_beats_baseline": true
+      }
+    },
+    "model2_lightgbm": {
+      "nowcast": {
+        "raw": {
+          "mae": 1.2856185639909354,
+          "rmse": 1.7148129266624645,
+          "r2": 0.7576282081760386,
+          "n": 44619
+        },
+        "fine_tuned_mos": {
+          "mae": 1.1787440989524445,
+          "rmse": 1.561025594527573,
+          "r2": 0.7991514855776816,
+          "n": 44619
+        },
+        "fine_tuned_residual": {
+          "mae": 1.013589207357851,
+          "rmse": 1.4058527361173154,
+          "r2": 0.8370973170081952,
+          "n": 44619
+        },
+        "baseline_seasonal_naive": {
+          "mae": 1.1279925750928115,
+          "rmse": 1.6284117827467113,
+          "r2": 0.7806976531275804,
+          "n": 44445
+        },
+        "fine_tuned_on_baseline_pairs": {
+          "mae": 1.0103731945970196,
+          "rmse": 1.3992585751464712,
+          "r2": 0.8380761724197837,
+          "n": 44445
+        },
+        "per_horizon_residual_mae": {
+          "y_outdoor_temp_c_h01": 0.6315756685190446,
+          "y_outdoor_temp_c_h02": 1.0314500829868307,
+          "y_outdoor_temp_c_h03": 1.0986737934440889,
+          "y_outdoor_temp_c_h04": 1.0522108530918857,
+          "y_outdoor_temp_c_h05": 1.0994848084182594,
+          "y_outdoor_temp_c_h06": 1.1683310830920137
+        },
+        "hybrid_per_horizon": {
+          "mae": 1.013589207357851,
+          "rmse": 1.4058527361173154,
+          "r2": 0.8370973170081952,
+          "n": 44619
+        },
+        "hybrid_on_baseline_pairs": {
+          "mae": 1.0103731945970196,
+          "rmse": 1.3992585751464712,
+          "r2": 0.8380761724197837,
+          "n": 44445
+        },
+        "hybrid_choice": {
+          "y_outdoor_temp_c_h01": "model",
+          "y_outdoor_temp_c_h02": "model",
+          "y_outdoor_temp_c_h03": "model",
+          "y_outdoor_temp_c_h04": "model",
+          "y_outdoor_temp_c_h05": "model",
+          "y_outdoor_temp_c_h06": "model"
+        },
+        "n_fine_tune_issues": 8232,
+        "n_test_issues": 7467,
+        "beats_baseline": true,
+        "hybrid_beats_baseline": true
+      },
+      "dayahead": {
+        "raw": {
+          "mae": 1.30204124771585,
+          "rmse": 1.7381521161398557,
+          "r2": 0.751106936445676,
+          "n": 178260
+        },
+        "fine_tuned_mos": {
+          "mae": 1.2020093154440472,
+          "rmse": 1.5945578695752578,
+          "r2": 0.7905319446476757,
+          "n": 178260
+        },
+        "fine_tuned_residual": {
+          "mae": 1.1697258040630323,
+          "rmse": 1.5753514571850478,
+          "r2": 0.7955476304089676,
+          "n": 178260
+        },
+        "baseline_seasonal_naive": {
+          "mae": 1.128225315942421,
+          "rmse": 1.6290115678679564,
+          "r2": 0.7806430864189402,
+          "n": 177564
+        },
+        "fine_tuned_on_baseline_pairs": {
+          "mae": 1.1618622114935582,
+          "rmse": 1.5577418207005327,
+          "r2": 0.7994170799811686,
+          "n": 177564
+        },
+        "per_horizon_residual_mae": {
+          "y_outdoor_temp_c_h01": 0.6471381250697681,
+          "y_outdoor_temp_c_h02": 1.063833451633502,
+          "y_outdoor_temp_c_h03": 1.111179098876713,
+          "y_outdoor_temp_c_h04": 1.0511057796442338,
+          "y_outdoor_temp_c_h05": 1.0804648462868949,
+          "y_outdoor_temp_c_h06": 1.1192398188972608,
+          "y_outdoor_temp_c_h07": 1.144924320404258,
+          "y_outdoor_temp_c_h08": 1.186664566439071,
+          "y_outdoor_temp_c_h09": 1.1880139761026236,
+          "y_outdoor_temp_c_h10": 1.1233353942775794,
+          "y_outdoor_temp_c_h11": 1.165352406563808,
+          "y_outdoor_temp_c_h12": 1.184305270452747,
+          "y_outdoor_temp_c_h13": 1.2438808893022373,
+          "y_outdoor_temp_c_h14": 1.285779621474246,
+          "y_outdoor_temp_c_h15": 1.2375662556085913,
+          "y_outdoor_temp_c_h16": 1.1720296362423859,
+          "y_outdoor_temp_c_h17": 1.192479641833224,
+          "y_outdoor_temp_c_h18": 1.2481600420787549,
+          "y_outdoor_temp_c_h19": 1.2484139350890218,
+          "y_outdoor_temp_c_h20": 1.3216731129105763,
+          "y_outdoor_temp_c_h21": 1.355787357089198,
+          "y_outdoor_temp_c_h22": 1.21266601555528,
+          "y_outdoor_temp_c_h23": 1.2355909500461797,
+          "y_outdoor_temp_c_h24": 1.255994589181755
+        },
+        "hybrid_per_horizon": {
+          "mae": 1.1303152793932927,
+          "rmse": 1.5780140186568032,
+          "r2": 0.794855940910355,
+          "n": 178260
+        },
+        "hybrid_on_baseline_pairs": {
+          "mae": 1.1222972088599852,
+          "rmse": 1.56044497481047,
+          "r2": 0.7987203316705667,
+          "n": 177564
+        },
+        "hybrid_choice": {
+          "y_outdoor_temp_c_h01": "model",
+          "y_outdoor_temp_c_h02": "model",
+          "y_outdoor_temp_c_h03": "model",
+          "y_outdoor_temp_c_h04": "model",
+          "y_outdoor_temp_c_h05": "model",
+          "y_outdoor_temp_c_h06": "model",
+          "y_outdoor_temp_c_h07": "model",
+          "y_outdoor_temp_c_h08": "model",
+          "y_outdoor_temp_c_h09": "model",
+          "y_outdoor_temp_c_h10": "model",
+          "y_outdoor_temp_c_h11": "baseline",
+          "y_outdoor_temp_c_h12": "model",
+          "y_outdoor_temp_c_h13": "baseline",
+          "y_outdoor_temp_c_h14": "baseline",
+          "y_outdoor_temp_c_h15": "model",
+          "y_outdoor_temp_c_h16": "baseline",
+          "y_outdoor_temp_c_h17": "baseline",
+          "y_outdoor_temp_c_h18": "model",
+          "y_outdoor_temp_c_h19": "model",
+          "y_outdoor_temp_c_h20": "baseline",
+          "y_outdoor_temp_c_h21": "baseline",
+          "y_outdoor_temp_c_h22": "baseline",
+          "y_outdoor_temp_c_h23": "baseline",
+          "y_outdoor_temp_c_h24": "model"
+        },
+        "n_fine_tune_issues": 8268,
+        "n_test_issues": 7478,
+        "beats_baseline": false,
+        "hybrid_beats_baseline": true
+      }
+    },
+    "model3_lstm": {
+      "nowcast": {
+        "raw": {
+          "mae": 1.3426812906835266,
+          "rmse": 1.796026802696976,
+          "r2": 0.7341270200656846,
+          "n": 44619
+        },
+        "fine_tuned_mos": {
+          "mae": 1.065500209226097,
+          "rmse": 1.4396880645859547,
+          "r2": 0.8291616435257223,
+          "n": 44619
+        },
+        "fine_tuned_residual": {
+          "mae": 1.0454556446386847,
+          "rmse": 1.4379626331932152,
+          "r2": 0.8295708894357335,
+          "n": 44619
+        },
+        "baseline_seasonal_naive": {
+          "mae": 1.1279925750928115,
+          "rmse": 1.6284117827467113,
+          "r2": 0.7806976531275804,
+          "n": 44445
+        },
+        "fine_tuned_on_baseline_pairs": {
+          "mae": 1.0418762993458472,
+          "rmse": 1.4311074270320063,
+          "r2": 0.8306211116648702,
+          "n": 44445
+        },
+        "per_horizon_residual_mae": {
+          "y_outdoor_temp_c_h01": 0.7617368419473864,
+          "y_outdoor_temp_c_h02": 1.0286349328589326,
+          "y_outdoor_temp_c_h03": 1.083629461968417,
+          "y_outdoor_temp_c_h04": 1.1186858056817142,
+          "y_outdoor_temp_c_h05": 1.1093650609445533,
+          "y_outdoor_temp_c_h06": 1.1708379368376405
+        },
+        "hybrid_per_horizon": {
+          "mae": 1.0454556446386847,
+          "rmse": 1.4379626331932152,
+          "r2": 0.8295708894357335,
+          "n": 44619
+        },
+        "hybrid_on_baseline_pairs": {
+          "mae": 1.0418762993458472,
+          "rmse": 1.4311074270320063,
+          "r2": 0.8306211116648702,
+          "n": 44445
+        },
+        "hybrid_choice": {
+          "y_outdoor_temp_c_h01": "model",
+          "y_outdoor_temp_c_h02": "model",
+          "y_outdoor_temp_c_h03": "model",
+          "y_outdoor_temp_c_h04": "model",
+          "y_outdoor_temp_c_h05": "model",
+          "y_outdoor_temp_c_h06": "model"
+        },
+        "n_fine_tune_issues": 8232,
+        "n_test_issues": 7467,
+        "beats_baseline": true,
+        "hybrid_beats_baseline": true
+      },
+      "dayahead": {
+        "raw": {
+          "mae": 1.8557302132140032,
+          "rmse": 2.387222669612203,
+          "r2": 0.5305135199183542,
+          "n": 178260
+        },
+        "fine_tuned_mos": {
+          "mae": 1.3190060161545802,
+          "rmse": 1.6992919352674807,
+          "r2": 0.7621116232319741,
+          "n": 178260
+        },
+        "fine_tuned_residual": {
+          "mae": 1.244085626021755,
+          "rmse": 1.639853056544031,
+          "r2": 0.7784625779503256,
+          "n": 178260
+        },
+        "baseline_seasonal_naive": {
+          "mae": 1.128225315942421,
+          "rmse": 1.6290115678679564,
+          "r2": 0.7806430864189402,
+          "n": 177564
+        },
+        "fine_tuned_on_baseline_pairs": {
+          "mae": 1.2421154178751976,
+          "rmse": 1.6370287841739475,
+          "r2": 0.7784786335300908,
+          "n": 177564
+        },
+        "per_horizon_residual_mae": {
+          "y_outdoor_temp_c_h01": 1.0342754653207498,
+          "y_outdoor_temp_c_h02": 1.2439853966662644,
+          "y_outdoor_temp_c_h03": 1.143470445513164,
+          "y_outdoor_temp_c_h04": 1.1935186080347784,
+          "y_outdoor_temp_c_h05": 1.210236793519754,
+          "y_outdoor_temp_c_h06": 1.2300238245194055,
+          "y_outdoor_temp_c_h07": 1.255308227570564,
+          "y_outdoor_temp_c_h08": 1.2816187486723911,
+          "y_outdoor_temp_c_h09": 1.2095435137253407,
+          "y_outdoor_temp_c_h10": 1.1811943066081616,
+          "y_outdoor_temp_c_h11": 1.206925769655629,
+          "y_outdoor_temp_c_h12": 1.2904618096777187,
+          "y_outdoor_temp_c_h13": 1.2826771364466578,
+          "y_outdoor_temp_c_h14": 1.2757347498424072,
+          "y_outdoor_temp_c_h15": 1.243065911193874,
+          "y_outdoor_temp_c_h16": 1.2473834107997934,
+          "y_outdoor_temp_c_h17": 1.2395005564139348,
+          "y_outdoor_temp_c_h18": 1.240930580171025,
+          "y_outdoor_temp_c_h19": 1.292134174850454,
+          "y_outdoor_temp_c_h20": 1.27606097264213,
+          "y_outdoor_temp_c_h21": 1.3623737281554387,
+          "y_outdoor_temp_c_h22": 1.2877074603184577,
+          "y_outdoor_temp_c_h23": 1.2934996178304123,
+          "y_outdoor_temp_c_h24": 1.3374776668321624
+        },
+        "hybrid_per_horizon": {
+          "mae": 1.2126599858851688,
+          "rmse": 1.6377469352943526,
+          "r2": 0.7790312692055852,
+          "n": 178260
+        },
+        "hybrid_on_baseline_pairs": {
+          "mae": 1.210566598234123,
+          "rmse": 1.6349107496591908,
+          "r2": 0.7790514840246422,
+          "n": 177564
+        },
+        "hybrid_choice": {
+          "y_outdoor_temp_c_h01": "model",
+          "y_outdoor_temp_c_h02": "model",
+          "y_outdoor_temp_c_h03": "model",
+          "y_outdoor_temp_c_h04": "model",
+          "y_outdoor_temp_c_h05": "model",
+          "y_outdoor_temp_c_h06": "model",
+          "y_outdoor_temp_c_h07": "model",
+          "y_outdoor_temp_c_h08": "model",
+          "y_outdoor_temp_c_h09": "model",
+          "y_outdoor_temp_c_h10": "model",
+          "y_outdoor_temp_c_h11": "baseline",
+          "y_outdoor_temp_c_h12": "model",
+          "y_outdoor_temp_c_h13": "model",
+          "y_outdoor_temp_c_h14": "baseline",
+          "y_outdoor_temp_c_h15": "model",
+          "y_outdoor_temp_c_h16": "baseline",
+          "y_outdoor_temp_c_h17": "model",
+          "y_outdoor_temp_c_h18": "baseline",
+          "y_outdoor_temp_c_h19": "model",
+          "y_outdoor_temp_c_h20": "baseline",
+          "y_outdoor_temp_c_h21": "model",
+          "y_outdoor_temp_c_h22": "baseline",
+          "y_outdoor_temp_c_h23": "model",
+          "y_outdoor_temp_c_h24": "model"
+        },
+        "n_fine_tune_issues": 8268,
+        "n_test_issues": 7478,
+        "beats_baseline": false,
+        "hybrid_beats_baseline": false
+      }
+    },
+    "model4_prophet": {
+      "nowcast": {
+        "raw": {
+          "mae": 1.1845751521720904,
+          "rmse": 1.6838915405473642,
+          "r2": 0.7662902630848135,
+          "n": 44619
+        },
+        "fine_tuned_mos": {
+          "mae": 1.1058585635127423,
+          "rmse": 1.5407919531852483,
+          "r2": 0.8043244426242326,
+          "n": 44619
+        },
+        "fine_tuned_residual": {
+          "mae": 0.9964732490488954,
+          "rmse": 1.4083321326586689,
+          "r2": 0.8365222119453286,
+          "n": 44619
+        },
+        "baseline_seasonal_naive": {
+          "mae": 1.1279925750928115,
+          "rmse": 1.6284117827467113,
+          "r2": 0.7806976531275804,
+          "n": 44445
+        },
+        "fine_tuned_on_baseline_pairs": {
+          "mae": 0.9950097847088157,
+          "rmse": 1.406418243469558,
+          "r2": 0.8364148827878265,
+          "n": 44445
+        },
+        "per_horizon_residual_mae": {
+          "y_outdoor_temp_c_h01": 0.5116170198804622,
+          "y_outdoor_temp_c_h02": 0.8520398455826026,
+          "y_outdoor_temp_c_h03": 1.0588679633229987,
+          "y_outdoor_temp_c_h04": 1.1590230289578887,
+          "y_outdoor_temp_c_h05": 1.179554689737503,
+          "y_outdoor_temp_c_h06": 1.2180472305913606
+        },
+        "hybrid_per_horizon": {
+          "mae": 0.9735485942291692,
+          "rmse": 1.4131620646832743,
+          "r2": 0.8353989817852037,
+          "n": 44619
+        },
+        "hybrid_on_baseline_pairs": {
+          "mae": 0.9719953809873314,
+          "rmse": 1.4112736276961557,
+          "r2": 0.8352834417956536,
+          "n": 44445
+        },
+        "hybrid_choice": {
+          "y_outdoor_temp_c_h01": "model",
+          "y_outdoor_temp_c_h02": "model",
+          "y_outdoor_temp_c_h03": "model",
+          "y_outdoor_temp_c_h04": "model",
+          "y_outdoor_temp_c_h05": "baseline",
+          "y_outdoor_temp_c_h06": "baseline"
+        },
+        "n_fine_tune_issues": 8232,
+        "n_test_issues": 7467,
+        "beats_baseline": true,
+        "hybrid_beats_baseline": true
+      },
+      "dayahead": {
+        "raw": {
+          "mae": 2.004927535365981,
+          "rmse": 2.499271400669815,
+          "r2": 0.4854067686455338,
+          "n": 178260
+        },
+        "fine_tuned_mos": {
+          "mae": 1.4130852086147623,
+          "rmse": 1.8185343396786486,
+          "r2": 0.7275541211143146,
+          "n": 178260
+        },
+        "fine_tuned_residual": {
+          "mae": 1.2144894733020866,
+          "rmse": 1.6178585068405946,
+          "r2": 0.7843654712742966,
+          "n": 178260
+        },
+        "baseline_seasonal_naive": {
+          "mae": 1.128225315942421,
+          "rmse": 1.6290115678679564,
+          "r2": 0.7806430864189402,
+          "n": 177564
+        },
+        "fine_tuned_on_baseline_pairs": {
+          "mae": 1.2128420531722055,
+          "rmse": 1.6160571091034017,
+          "r2": 0.7841180171799047,
+          "n": 177564
+        },
+        "per_horizon_residual_mae": {
+          "y_outdoor_temp_c_h01": 0.6071065613484454,
+          "y_outdoor_temp_c_h02": 0.8706645509269099,
+          "y_outdoor_temp_c_h03": 0.9646463272602579,
+          "y_outdoor_temp_c_h04": 1.0630870103029448,
+          "y_outdoor_temp_c_h05": 1.1020875171372415,
+          "y_outdoor_temp_c_h06": 1.1578839956115776,
+          "y_outdoor_temp_c_h07": 1.1825569890454262,
+          "y_outdoor_temp_c_h08": 1.2478758641508663,
+          "y_outdoor_temp_c_h09": 1.2624246869978606,
+          "y_outdoor_temp_c_h10": 1.2633535790870547,
+          "y_outdoor_temp_c_h11": 1.2938701175244482,
+          "y_outdoor_temp_c_h12": 1.3139935016422668,
+          "y_outdoor_temp_c_h13": 1.3296961591471141,
+          "y_outdoor_temp_c_h14": 1.311860793924835,
+          "y_outdoor_temp_c_h15": 1.3168319257384948,
+          "y_outdoor_temp_c_h16": 1.3238730041696214,
+          "y_outdoor_temp_c_h17": 1.3440141067835198,
+          "y_outdoor_temp_c_h18": 1.3417069055203286,
+          "y_outdoor_temp_c_h19": 1.347125467273241,
+          "y_outdoor_temp_c_h20": 1.3325354255097381,
+          "y_outdoor_temp_c_h21": 1.3417432518854178,
+          "y_outdoor_temp_c_h22": 1.2746492034855879,
+          "y_outdoor_temp_c_h23": 1.2823851023201236,
+          "y_outdoor_temp_c_h24": 1.2747324779955997
+        },
+        "hybrid_per_horizon": {
+          "mae": 1.0869416790530815,
+          "rmse": 1.568752727687018,
+          "r2": 0.797256836707974,
+          "n": 178260
+        },
+        "hybrid_on_baseline_pairs": {
+          "mae": 1.0847943081178724,
+          "rmse": 1.5666991388149456,
+          "r2": 0.7971036662396138,
+          "n": 177564
+        },
+        "hybrid_choice": {
+          "y_outdoor_temp_c_h01": "model",
+          "y_outdoor_temp_c_h02": "model",
+          "y_outdoor_temp_c_h03": "model",
+          "y_outdoor_temp_c_h04": "model",
+          "y_outdoor_temp_c_h05": "model",
+          "y_outdoor_temp_c_h06": "baseline",
+          "y_outdoor_temp_c_h07": "baseline",
+          "y_outdoor_temp_c_h08": "baseline",
+          "y_outdoor_temp_c_h09": "baseline",
+          "y_outdoor_temp_c_h10": "baseline",
+          "y_outdoor_temp_c_h11": "baseline",
+          "y_outdoor_temp_c_h12": "baseline",
+          "y_outdoor_temp_c_h13": "baseline",
+          "y_outdoor_temp_c_h14": "baseline",
+          "y_outdoor_temp_c_h15": "baseline",
+          "y_outdoor_temp_c_h16": "baseline",
+          "y_outdoor_temp_c_h17": "baseline",
+          "y_outdoor_temp_c_h18": "baseline",
+          "y_outdoor_temp_c_h19": "baseline",
+          "y_outdoor_temp_c_h20": "baseline",
+          "y_outdoor_temp_c_h21": "baseline",
+          "y_outdoor_temp_c_h22": "baseline",
+          "y_outdoor_temp_c_h23": "baseline",
+          "y_outdoor_temp_c_h24": "baseline"
+        },
+        "n_fine_tune_issues": 8268,
+        "n_test_issues": 7478,
+        "beats_baseline": false,
+        "hybrid_beats_baseline": true
+      }
+    },
+    "model5_mlp": {
+      "nowcast": {
+        "raw": {
+          "mae": 1.1395493350571917,
+          "rmse": 1.604010468817897,
+          "r2": 0.7879379413565002,
+          "n": 44619
+        },
+        "fine_tuned_mos": {
+          "mae": 1.0546423118927823,
+          "rmse": 1.4225834365329375,
+          "r2": 0.8331969176017927,
+          "n": 44619
+        },
+        "fine_tuned_residual": {
+          "mae": 0.9425892850587198,
+          "rmse": 1.3318169285304633,
+          "r2": 0.853803277037269,
+          "n": 44619
+        },
+        "baseline_seasonal_naive": {
+          "mae": 1.1279925750928115,
+          "rmse": 1.6284117827467113,
+          "r2": 0.7806976531275804,
+          "n": 44445
+        },
+        "fine_tuned_on_baseline_pairs": {
+          "mae": 0.9403776796222654,
+          "rmse": 1.3280028901218783,
+          "r2": 0.8541478459840397,
+          "n": 44445
+        },
+        "per_horizon_residual_mae": {
+          "y_outdoor_temp_c_h01": 0.565053029313033,
+          "y_outdoor_temp_c_h02": 0.8322154117513635,
+          "y_outdoor_temp_c_h03": 0.9811054053617713,
+          "y_outdoor_temp_c_h04": 1.0636761003435846,
+          "y_outdoor_temp_c_h05": 1.096849993024114,
+          "y_outdoor_temp_c_h06": 1.1168802142055492
+        },
+        "hybrid_per_horizon": {
+          "mae": 0.9449546206621507,
+          "rmse": 1.3542535262719815,
+          "r2": 0.8488359474388447,
+          "n": 44619
+        },
+        "hybrid_on_baseline_pairs": {
+          "mae": 0.9427522753988316,
+          "rmse": 1.3505902035842698,
+          "r2": 0.8491442051196725,
+          "n": 44445
+        },
+        "hybrid_choice": {
+          "y_outdoor_temp_c_h01": "model",
+          "y_outdoor_temp_c_h02": "model",
+          "y_outdoor_temp_c_h03": "model",
+          "y_outdoor_temp_c_h04": "model",
+          "y_outdoor_temp_c_h05": "model",
+          "y_outdoor_temp_c_h06": "baseline"
+        },
+        "n_fine_tune_issues": 8232,
+        "n_test_issues": 7467,
+        "beats_baseline": true,
+        "hybrid_beats_baseline": true
+      },
+      "dayahead": {
+        "raw": {
+          "mae": 1.4369545172380949,
+          "rmse": 1.8765913048785545,
+          "r2": 0.7098806940950362,
+          "n": 178260
+        },
+        "fine_tuned_mos": {
+          "mae": 1.1990545438669582,
+          "rmse": 1.5672473539971936,
+          "r2": 0.797645754325875,
+          "n": 178260
+        },
+        "fine_tuned_residual": {
+          "mae": 1.1530642591318245,
+          "rmse": 1.5349364826661962,
+          "r2": 0.8059033465145813,
+          "n": 178260
+        },
+        "baseline_seasonal_naive": {
+          "mae": 1.128225315942421,
+          "rmse": 1.6290115678679564,
+          "r2": 0.7806430864189402,
+          "n": 177564
+        },
+        "fine_tuned_on_baseline_pairs": {
+          "mae": 1.1509011521736063,
+          "rmse": 1.5318960641752197,
+          "r2": 0.8060179293272437,
+          "n": 177564
+        },
+        "per_horizon_residual_mae": {
+          "y_outdoor_temp_c_h01": 0.6034128307121108,
+          "y_outdoor_temp_c_h02": 0.8388124154757097,
+          "y_outdoor_temp_c_h03": 0.9553470673759867,
+          "y_outdoor_temp_c_h04": 1.1029951134228855,
+          "y_outdoor_temp_c_h05": 1.088381757232518,
+          "y_outdoor_temp_c_h06": 1.19377506923332,
+          "y_outdoor_temp_c_h07": 1.2100985991342896,
+          "y_outdoor_temp_c_h08": 1.2002628668370874,
+          "y_outdoor_temp_c_h09": 1.1469418300353897,
+          "y_outdoor_temp_c_h10": 1.2114971769080303,
+          "y_outdoor_temp_c_h11": 1.1731647634738196,
+          "y_outdoor_temp_c_h12": 1.193043922349639,
+          "y_outdoor_temp_c_h13": 1.190464078731056,
+          "y_outdoor_temp_c_h14": 1.2133749374919425,
+          "y_outdoor_temp_c_h15": 1.1637898769200168,
+          "y_outdoor_temp_c_h16": 1.1468845455426988,
+          "y_outdoor_temp_c_h17": 1.3109948986878441,
+          "y_outdoor_temp_c_h18": 1.2094872373637413,
+          "y_outdoor_temp_c_h19": 1.2608799781332216,
+          "y_outdoor_temp_c_h20": 1.2151925852610135,
+          "y_outdoor_temp_c_h21": 1.358892776469463,
+          "y_outdoor_temp_c_h22": 1.2174973072345514,
+          "y_outdoor_temp_c_h23": 1.247050824280055,
+          "y_outdoor_temp_c_h24": 1.223710698258809
+        },
+        "hybrid_per_horizon": {
+          "mae": 1.1048303572615419,
+          "rmse": 1.5571616447348704,
+          "r2": 0.8002417953732699,
+          "n": 178260
+        },
+        "hybrid_on_baseline_pairs": {
+          "mae": 1.1024781872291547,
+          "rmse": 1.5542513649647312,
+          "r2": 0.8003149712788586,
+          "n": 177564
+        },
+        "hybrid_choice": {
+          "y_outdoor_temp_c_h01": "model",
+          "y_outdoor_temp_c_h02": "model",
+          "y_outdoor_temp_c_h03": "model",
+          "y_outdoor_temp_c_h04": "model",
+          "y_outdoor_temp_c_h05": "model",
+          "y_outdoor_temp_c_h06": "model",
+          "y_outdoor_temp_c_h07": "model",
+          "y_outdoor_temp_c_h08": "model",
+          "y_outdoor_temp_c_h09": "baseline",
+          "y_outdoor_temp_c_h10": "model",
+          "y_outdoor_temp_c_h11": "baseline",
+          "y_outdoor_temp_c_h12": "model",
+          "y_outdoor_temp_c_h13": "baseline",
+          "y_outdoor_temp_c_h14": "baseline",
+          "y_outdoor_temp_c_h15": "baseline",
+          "y_outdoor_temp_c_h16": "baseline",
+          "y_outdoor_temp_c_h17": "baseline",
+          "y_outdoor_temp_c_h18": "baseline",
+          "y_outdoor_temp_c_h19": "baseline",
+          "y_outdoor_temp_c_h20": "baseline",
+          "y_outdoor_temp_c_h21": "baseline",
+          "y_outdoor_temp_c_h22": "baseline",
+          "y_outdoor_temp_c_h23": "baseline",
+          "y_outdoor_temp_c_h24": "model"
+        },
+        "n_fine_tune_issues": 8268,
+        "n_test_issues": 7478,
+        "beats_baseline": false,
+        "hybrid_beats_baseline": true
+      }
+    }
+  }
+}
