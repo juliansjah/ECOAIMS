@@ -117,6 +117,7 @@ class PrecoolingConfigService:
             rh_min_pct=float(cfg.hvac.rh_lower_bound_pct),
             rh_max_pct=float(cfg.hvac.rh_upper_bound_pct),
             min_runtime_min=int(cfg.hvac.minimum_runtime_min),
+            max_setpoint_rate_c_per_h=float(cfg.hvac.max_setpoint_rate_c_per_h),
         )
 
         building = BuildingParams(
@@ -128,6 +129,20 @@ class PrecoolingConfigService:
             ach=float(cfg.building.ach),
             thermal_mass_class=str(cfg.building.thermal_mass_class),
             internal_gain_w=float(cfg.building.internal_gain_w),
+            window_area_m2=float(cfg.building.window_area_m2),
+            window_azimuth_deg=float(cfg.building.window_azimuth_deg),
+            window_shading_factor=float(cfg.building.window_shading_factor),
+            people_count=float(cfg.building.people_count),
+            sensible_w_per_person=float(cfg.building.sensible_w_per_person),
+            equipment_w_m2=float(cfg.building.equipment_w_m2),
+            equipment_offhours_fraction=float(cfg.building.equipment_offhours_fraction),
+            ac_rh_equilibrium_pct=cfg.building.ac_rh_equilibrium_pct,
+            ac_dehum_strength=float(cfg.building.ac_dehum_strength),
+            thermal_tau_h=cfg.building.thermal_tau_h,
+            thermal_r_k_per_kw=cfg.building.thermal_r_k_per_kw,
+            mass_capacity_kwh_per_k=cfg.building.mass_capacity_kwh_per_k,
+            mass_r_out_k_per_kw=float(cfg.building.mass_r_out_k_per_kw),
+            air_gain_fraction=float(cfg.building.air_gain_fraction),
         )
 
         default_weights = ObjectiveWeights()

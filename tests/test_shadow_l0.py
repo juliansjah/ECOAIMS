@@ -35,7 +35,7 @@ def logger_file(tmp_path):
     t2 = list(pd.date_range(t1[-1] + pd.Timedelta(minutes=60), periods=20, freq="10min"))   # celah 5 sampel
     t3 = list(pd.date_range(t2[-1] + pd.Timedelta(minutes=7), periods=10, freq="10min"))    # restart (7 menit)
     times = t1 + t2 + t3
-    rh = [48.0] * len(times)
+    rh = [48.0 + 0.1 * (i % 2) for i in range(len(times))]   # variasi kecil: bukan sensor macet (3.9)
     rh[len(t1)] = 62.0                          # lonjakan sesudah celah
     p = tmp_path / "CHA99999.XLS"
     p.write_bytes(_logger_text(times, rh, [26.5] * len(times), [900] * len(times)).encode("ascii"))

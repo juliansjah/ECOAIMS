@@ -7,7 +7,7 @@ split_data(df) membagi data berdasarkan URUTAN WAKTU (tidak acak) menjadi train 
 Dipakai ulang oleh kelima model supaya semua dievaluasi di periode test yang SAMA.
 
 Dua mode batas:
-    - tahun (default untuk suhu NASA 2006-2024): train <= 2018, val 2019-2021, test 2022-2024
+    - tahun (default untuk suhu NASA 2006-2024): train 2006-2021, val 2022, test 2023-2024 (arahan pembimbing 24 Nov 2026)
       (sama dgn split lama precooling/scripts/train_precooling_ai.py, supaya hasil sebanding)
     - fraksi waktu (default untuk beban lt2 yang hanya ~69 hari): 70% / 15% / 15% rentang waktu
 
@@ -27,8 +27,8 @@ import pandas as pd
 
 from ai_forecast.features.forecast_schema import HORIZONS, Task
 
-NASA_TRAIN_END_YEAR = 2018
-NASA_VAL_END_YEAR = 2021
+NASA_TRAIN_END_YEAR = 2021  # pembimbing 24 Nov 2026: latih 2006-2021, validasi 2022, uji 2023-2024
+NASA_VAL_END_YEAR = 2022
 DEFAULT_FRACTIONS = (0.70, 0.15, 0.15)
 
 

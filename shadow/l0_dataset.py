@@ -47,9 +47,42 @@ def observations_until(df: pd.DataFrame, t0) -> pd.DataFrame:
     return s.loc[: pd.Timestamp(t0)].copy()
 
 
+INDOOR_TEMP_PLAUSIBLE_C = (10.0, 45.0)
+INDOOR_RH_PLAUSIBLE_PCT = (5.0, 100.0)
+
+
+def indoor_data_problem(obs: pd.DataFrame, t0, max_age_h: float = 1.0, stuck_h: float = 3.0) -> str:
+    """Periksa pembacaan ruang sebelum dipakai MPC (tracker 3.9). Kembalikan "" bila aman.
+
+    - logger mati/terlambat: pembacaan terakhir lebih tua dari max_age_h;
+    - nilai tidak masuk akal: suhu di luar 10-45 °C atau RH di luar 5-100 %;
+    - sensor macet: suhu DAN RH persis sama selama >= stuck_h jam terakhir.
+    """
+    if obs is None or not len(obs):
+        return "tidak ada pembacaan ruang <= t0"
+    t0 = pd.Timestamp(t0)
+    age_h = (t0 - obs.index.max()) / pd.Timedelta(hours=1)
+    if age_h > max_age_h:
+        return f"pembacaan ruang terakhir {age_h:.1f} jam lalu (> {max_age_h} jam): logger diduga mati"
+    last = obs.iloc[-1]
+    tc = last.get("temp_c", np.nan)
+    rh = last.get("rh_pct", np.nan)
+    if pd.isna(tc) or not (INDOOR_TEMP_PLAUSIBLE_C[0] <= float(tc) <= INDOOR_TEMP_PLAUSIBLE_C[1]):
+        return f"suhu ruang {tc} °C tidak masuk akal"
+    if pd.isna(rh) or not (INDOOR_RH_PLAUSIBLE_PCT[0] <= float(rh) <= INDOOR_RH_PLAUSIBLE_PCT[1]):
+        return f"RH ruang {rh} % tidak masuk akal"
+    win = obs.loc[obs.index >= t0 - pd.Timedelta(hours=stuck_h)]
+    span_h = (win.index.max() - win.index.min()) / pd.Timedelta(hours=1) if len(win) else 0
+    if len(win) >= 6 and span_h >= stuck_h * 0.9 and win["temp_c"].nunique() == 1 and \
+            ("rh_pct" not in win or win["rh_pct"].nunique() == 1):
+        return f"suhu dan RH tidak berubah selama {span_h:.1f} jam: sensor diduga macet"
+    return ""
+
+
 def build_l0_dataset(times: Iterable, indoor: pd.DataFrame, recommender: Recommender | None,
                      events: pd.DataFrame | None = None, zone: str = "floor2_a", mode: str = "replay",
-                     source_sha256: str | None = None) -> pd.DataFrame:
+                     source_sha256: str | None = None, max_indoor_age_h: float = 1.0,
+                     stuck_h: float = 3.0) -> pd.DataFrame:
     if mode not in MODES:
         raise ValueError(f"mode harus salah satu {MODES}")
     from shadow.ac_event_log import ac_state_at
@@ -61,11 +94,20 @@ def build_l0_dataset(times: Iterable, indoor: pd.DataFrame, recommender: Recomme
         obs = observations_until(indoor, t0)
         last = obs.iloc[-1] if len(obs) else None
         rec, note = None, ""
-        if recommender is not None and len(obs):
+        problem = indoor_data_problem(obs, t0, max_indoor_age_h, stuck_h) if len(obs) else ""
+        if problem:
+            note = f"tidak ada rekomendasi: {problem}"
+        elif recommender is not None and len(obs):
             try:
                 rec = recommender(t0, obs)
             except WeatherUnavailableError as e:
                 note = f"tidak ada rekomendasi: {e}"
+            except Exception as e:  # engine gagal pada satu langkah tidak boleh menghentikan seluruh run
+                note = f"tidak ada rekomendasi: engine gagal ({type(e).__name__}: {e})"
+            if rec is not None:
+                sp = rec.get("setpoint_rekomendasi", np.nan)
+                if pd.isna(sp) or not np.isfinite(float(sp)):
+                    rec, note = None, "tidak ada rekomendasi: setpoint engine tidak valid"
         if len(obs) and obs.index.max() > t0:  # pragma: no cover - dijaga observations_until
             raise AssertionError("data masa depan bocor ke rekomendasi")
         rows.append({

@@ -99,7 +99,7 @@ class OutputManager:
             
         filepath = os.path.join(self.img_dir, filename)
         try:
-            with open(filepath, 'w') as f:
+            with open(filepath, 'w', encoding='utf-8') as f:
                 f.write(content)
             logger.info(f"Disimpan HTML: {filepath}")
             self._audit("html", filepath)

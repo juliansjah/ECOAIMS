@@ -54,6 +54,24 @@ class BuildingParams(BaseModel):
     ach: float = Field(default=0.5, ge=0)
     thermal_mass_class: Literal["light", "medium", "heavy"] = Field(default="medium")
     internal_gain_w: float = Field(default=800.0, ge=0)
+    # Neraca panas tiga sumber (tracker 3.11). Default 0 = perilaku lama.
+    window_area_m2: float = Field(default=0.0, ge=0)
+    window_azimuth_deg: float = Field(default=270.0, ge=0, le=360)
+    window_shading_factor: float = Field(default=1.0, ge=0, le=1)
+    people_count: float = Field(default=0.0, ge=0)
+    sensible_w_per_person: float = Field(default=75.0, ge=0)
+    equipment_w_m2: float = Field(default=0.0, ge=0)
+    equipment_offhours_fraction: float = Field(default=0.2, ge=0, le=1)
+    # Model RH lama dikalibrasi (3.20). None = perilaku lama.
+    ac_rh_equilibrium_pct: float | None = Field(default=None, ge=0, le=100)
+    ac_dehum_strength: float = Field(default=1.0, ge=0, le=1)
+    # Parameter termal empiris dari logger (tracker 3.40). None = kelas massa termal.
+    thermal_tau_h: float | None = Field(default=None, gt=0, le=48)
+    thermal_r_k_per_kw: float | None = Field(default=None, gt=0, le=50)
+    # Model dua simpul (3.45). Aktif bila mass_capacity_kwh_per_k diisi.
+    mass_capacity_kwh_per_k: float | None = Field(default=None, gt=0, le=1000)
+    mass_r_out_k_per_kw: float = Field(default=5.0, gt=0, le=100)
+    air_gain_fraction: float = Field(default=0.5, ge=0, le=1)
 
 
 class HVACParams(BaseModel):
@@ -64,6 +82,8 @@ class HVACParams(BaseModel):
     rh_min_pct: float = Field(default=40.0, ge=0, le=100)
     rh_max_pct: float = Field(default=65.0, ge=0, le=100)
     min_runtime_min: int = Field(default=30, ge=0)
+    # Batas laju perubahan setpoint (pembimbing 24 Nov 2026: 1,0-1,5 °C/jam, cegah thermal shock).
+    max_setpoint_rate_c_per_h: float | None = Field(default=1.5, gt=0)
 
 
 class ObjectiveWeights(BaseModel):

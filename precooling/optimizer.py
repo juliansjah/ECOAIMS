@@ -189,6 +189,35 @@ def _mpc_score(
     return float(score)
 
 
+
+def _payload_step_h(payload) -> float:
+    w = payload.weather
+    return max(1e-6, (w[1].timestamp - w[0].timestamp).total_seconds() / 3600.0) if len(w) > 1 else 0.25
+
+
+def ramp_limit(values: list[float], rate_c_per_h: float | None, dt_h: float, start: float | None = None) -> list[float]:
+    """Batasi laju perubahan setpoint (cegah thermal shock; pembimbing: 1,0-1,5 °C/jam)."""
+    if not rate_c_per_h or not values:
+        return list(values)
+    step = float(rate_c_per_h) * float(dt_h)
+    out, prev = [], (values[0] if start is None else start)
+    for v in values:
+        v = min(prev + step, max(prev - step, float(v)))
+        out.append(v)
+        prev = v
+    return out
+
+
+def _rate_limited_options(options, prev: float, rate_c_per_h: float | None, dt_h: float) -> list[float]:
+    if not rate_c_per_h:
+        return list(options)
+    step = float(rate_c_per_h) * float(dt_h)
+    ok = [float(t) for t in options if abs(float(t) - prev) <= step + 1e-9]
+    if ok:
+        return ok
+    nearest = min(options, key=lambda t: abs(float(t) - prev))
+    return [min(prev + step, max(prev - step, float(nearest)))]
+
 def _mpc_select(payload: PrecoolingEngineInput) -> tuple[PrecoolingCandidate, ScenarioResult, list[dict[str, Any]], ConstraintCheck]:
     ts = [p.timestamp for p in payload.weather]
     if len(ts) < 2:
@@ -240,7 +269,9 @@ def _mpc_select(payload: PrecoolingEngineInput) -> tuple[PrecoolingCandidate, Sc
         best_plan_rh = None
         best_sim = None
 
-        for t0 in temp_options:
+        prev_sp = full_temp[-1] if full_temp else float(baseline_temp)
+        step_opts = _rate_limited_options(temp_options, prev_sp, payload.hvac.max_setpoint_rate_c_per_h, dt_h)
+        for t0 in step_opts:
             for r0 in rh_options:
                 plan_temp = [float(t0)] + list(base_temp)
                 plan_rh = [float(r0)] + list(base_rh)
@@ -561,6 +592,8 @@ def _ga_select(payload: PrecoolingEngineInput) -> tuple[PrecoolingCandidate, Sce
         r_knots = [int(rng.integers(0, len(rh_options))) for _ in range(blocks * knots)]
         return tuple([start_idx, dur_blocks] + t_knots + r_knots)
 
+    dt_h_ga = _payload_step_h(payload)
+
     def decode_gene(g: Genome) -> tuple[list[float], list[float], int, int]:
         start_idx = _clamp_start(int(g[0]), int(g[1]))
         dur_blocks = int(max(min_blocks_by_runtime, min(max_dur_blocks, int(g[1]))))
@@ -599,6 +632,7 @@ def _ga_select(payload: PrecoolingEngineInput) -> tuple[PrecoolingCandidate, Sce
                 full_temp[t] = (1.0 - w) * t_vals[seg] + w * t_vals[seg + 1]
                 full_rh[t] = (1.0 - w) * r_vals[seg] + w * r_vals[seg + 1]
 
+        full_temp = ramp_limit(full_temp, payload.hvac.max_setpoint_rate_c_per_h, dt_h_ga, start=float(baseline_temp))
         return full_temp, full_rh, start_idx, dur_steps
 
     def smoothness_penalty(full_temp: list[float], full_rh: list[float], start_idx: int, dur_steps: int) -> float:

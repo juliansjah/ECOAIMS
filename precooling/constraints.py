@@ -26,12 +26,21 @@ def check_candidate_constraints(payload: PrecoolingEngineInput, candidate: Preco
 
 
 
+def _step_hours(payload) -> float:
+    w = payload.weather
+    if len(w) > 1:
+        return max(1e-6, (w[1].timestamp - w[0].timestamp).total_seconds() / 3600.0)
+    return 0.25
+
+
 def check_schedule_constraints(
     payload: PrecoolingEngineInput,
     temp_setpoints: list[float],
     rh_setpoints: list[float],
     hvac_electrical_kw: list[float] | None = None,
     tol: float = 1e-6,
+    max_rate_c_per_h: float | None = None,
+    step_h: float | None = None,
 ) -> ConstraintCheck:
     """Periksa jadwal setpoint per langkah (dipakai backend MPC).
 
@@ -53,6 +62,12 @@ def check_schedule_constraints(
     if any(r < hvac.rh_min_pct - tol or r > hvac.rh_max_pct + tol for r in rh_setpoints):
         check.humidity = "fail"
         check.notes.append("schedule_rh_setpoint_out_of_hvac_range")
+    rate = max_rate_c_per_h if max_rate_c_per_h is not None else getattr(hvac, "max_setpoint_rate_c_per_h", None)
+    if rate is not None and len(temp_setpoints) > 1:
+        dt = step_h or _step_hours(payload)
+        if any(abs(b - a) / dt > rate + tol for a, b in zip(temp_setpoints, temp_setpoints[1:])):
+            check.temperature = "fail"
+            check.notes.append("schedule_setpoint_rate_exceeds_limit")
     if hvac_electrical_kw:
         cap = float(hvac.cooling_capacity_kw) / float(hvac.cop)
         if max(float(x) for x in hvac_electrical_kw) > cap + 1e-6:

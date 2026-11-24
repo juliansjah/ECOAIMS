@@ -54,10 +54,11 @@ def test_split_nasa_years_with_embargo():
     idx = pd.date_range("2006-01-01", "2024-12-31 23:00", freq="h")
     df = pd.DataFrame({"x": 0.0}, index=idx)
     tr, va, te = split_data(df, task="dayahead")
-    assert tr.index.max() == pd.Timestamp("2018-12-30 23:00")   # 24 jam embargo
-    assert va.index.min() == pd.Timestamp("2019-01-01 00:00")
-    assert va.index.max() == pd.Timestamp("2021-12-30 23:00")
-    assert te.index.min() == pd.Timestamp("2022-01-01 00:00") and te.index.max().year == 2024
+    # arahan pembimbing 24 Nov 2026: latih 2006-2021, validasi 2022, uji 2023-2024
+    assert tr.index.max() == pd.Timestamp("2021-12-30 23:00")   # 24 jam embargo
+    assert va.index.min() == pd.Timestamp("2022-01-01 00:00")
+    assert va.index.max() == pd.Timestamp("2022-12-30 23:00")
+    assert te.index.min() == pd.Timestamp("2023-01-01 00:00") and te.index.max().year == 2024
 
 
 def test_split_short_series_uses_fractions_and_is_chronological():

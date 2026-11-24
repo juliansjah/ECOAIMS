@@ -146,8 +146,15 @@ def working_fraction(step_start: pd.Timestamp, step_hours: float = 1.0) -> float
     return max(0.0, overlap) / (step_hours * 3600.0)
 
 
-def is_working_step(step_start: pd.Timestamp, holidays: Iterable[date] = ()) -> bool:
-    if step_start.weekday() >= 5 or step_start.date() in set(holidays):
+# Hari tanpa kerja di kantor (0=Senin). Jumat tidak WFO: kebijakan penghematan energi K/L
+# (konfirmasi pembimbing 24 Nov 2026; logger: semua Jumat tanpa AC dan CO2 rendah).
+NON_WORKING_WEEKDAYS: tuple[int, ...] = (4, 5, 6)
+
+
+def is_working_step(step_start: pd.Timestamp, holidays: Iterable[date] = (),
+                    non_working_weekdays: Iterable[int] | None = None) -> bool:
+    off = NON_WORKING_WEEKDAYS if non_working_weekdays is None else tuple(non_working_weekdays)
+    if step_start.weekday() in off or step_start.date() in set(holidays):
         return False
     return working_fraction(step_start) >= MIN_WORK_FRACTION
 

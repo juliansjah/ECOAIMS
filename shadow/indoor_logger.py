@@ -152,10 +152,11 @@ def gaps_table(report: dict) -> pd.DataFrame:
 
 def operational_kpi(df: pd.DataFrame, holidays=(), start="07:30", end="16:00") -> pd.DataFrame:
     """KPI Permenkes per hari kerja: % sampel jam operasional dengan suhu 23-26 °C, RH 40-60 %,
-    CO2 <= 1000 ppm. Hari Sabtu/Minggu/libur tidak dihitung."""
+    CO2 <= 1000 ppm. Hari Jumat (tidak WFO), Sabtu, Minggu, dan libur tidak dihitung."""
     s = df[~df.index.duplicated(keep="first")].sort_index()
     t = s.index
-    mask = (t.weekday < 5) & ~pd.Index(t.date).isin(list(holidays))
+    from ai_forecast.mpc_adapter import NON_WORKING_WEEKDAYS
+    mask = ~pd.Index(t.weekday).isin(list(NON_WORKING_WEEKDAYS)) & ~pd.Index(t.date).isin(list(holidays))
     hm = t.strftime("%H:%M")
     mask &= (hm >= start) & (hm < end)
     w = s[mask]

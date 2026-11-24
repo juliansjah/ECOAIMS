@@ -32,7 +32,7 @@ def test_e2e_real_logger_to_l0(tmp_path):
     _load_nasa.cache_clear()
     with isolated_precooling_config(tmp_path / "cfg"):
         svc = PrecoolingEngineService(output_dir=str(tmp_path / "out"))
-        s = run_l0(REAL, w, "2026-10-14", "2026-10-16", tmp_path / "l0", service=svc, first_hour=6, last_hour=8)
+        s = run_l0(REAL, w, "2026-10-13", "2026-10-15", tmp_path / "l0", service=svc, first_hour=6, last_hour=8)
     ds = pd.read_csv(tmp_path / "l0" / "l0_replay.csv", parse_dates=["t", "last_obs_time"])
     assert list(ds.columns) == l0.L0_COLUMNS
     assert s["n_steps"] == 9 and s["n_recommendations"] == 9
@@ -40,7 +40,7 @@ def test_e2e_real_logger_to_l0(tmp_path):
     assert (ds["last_obs_time"] <= ds["t"]).all()                       # tidak ada data masa depan
     assert (ds["source_sha256"] == hashing.sha256_file(REAL)).all()      # hash berkas tercatat
     assert ds["setpoint_rekomendasi"].between(18, 28).all()
-    assert s["safety"]["range_violations"] == 0 and s["safety"]["rate_check"] == "tidak_diperiksa"
+    assert s["safety"]["range_violations"] == 0 and s["safety"]["rate_check"] == "diperiksa"
     assert json.loads((tmp_path / "l0" / "summary_replay.json").read_text())["logger_sha256"] == s["logger_sha256"]
 
 
@@ -49,3 +49,10 @@ def test_run_l0_refuses_weekend_only_range(tmp_path):
     _nasa_csv(w)
     with pytest.raises(ValueError):
         run_l0(REAL, w, "2026-10-17", "2026-10-18", tmp_path / "l0")   # Sabtu-Minggu
+
+
+def test_friday_is_not_a_working_day(tmp_path):
+    w = tmp_path / "nasa.csv"
+    _nasa_csv(w)
+    with pytest.raises(ValueError):
+        run_l0(REAL, w, "2026-10-16", "2026-10-18", tmp_path / "l0")   # Jumat-Minggu (Jumat tidak WFO)

@@ -25,7 +25,7 @@ class _LocalOutputManager:
         return path
     def save_html(self, content: str, filename: str) -> str:
         path = os.path.join(self.base_dir, filename)
-        with open(path, 'w') as f:
+        with open(path, 'w', encoding='utf-8') as f:
             f.write(content)
         return path
 from visualization.renewable import (

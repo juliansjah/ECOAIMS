@@ -24,6 +24,8 @@ from precooling.contracts import (
 from precooling.exergy_model import exergy_efficiency
 from precooling.latent_model import LatentState, init_latent_state, step_latent_simple
 from precooling.psychrometrics import latent_load_kw_from_rh_change, shr
+from precooling.heat_gains import zone_heat_gains_kw
+from precooling.thermal_state import building_thermal_params, hvac_cooling_2node, step_thermal_2node
 from precooling.thermal_state import ThermalState, step_thermal, thermal_mass_params
 
 
@@ -47,6 +49,46 @@ def _infer_dt_hours(timestamps: list[datetime]) -> float:
         return 0.25
     delta = (timestamps[1] - timestamps[0]).total_seconds() / 3600.0
     return max(1.0 / 60.0, min(1.0, float(delta)))
+
+
+def hvac_p_gain_kw_per_k(c_kwh_per_k: float, dt_h: float) -> float:
+    """Penguatan proporsional AC (kW/K). Bawaan 8, dibatasi 0,8*C/dt agar loop diskrit tidak overshoot.
+
+    Pole loop tertutup Euler z = 1 - dt/tau - K*dt/C; K > C/dt membuat z < 0 (osilasi) dan suhu
+    terprediksi jatuh jauh di bawah setpoint (ditemukan saat tau empiris 1,7 jam dipasang, 24 Nov 2026).
+    Untuk kelas massa bawaan (C >= 2,5, dt 0,25 jam) nilainya tetap 8 sehingga hasil lama tidak berubah.
+    """
+    return min(8.0, 0.8 * c_kwh_per_k / max(1e-6, dt_h))
+
+
+def _dehum_params(payload: PrecoolingEngineInput, hvac_cooling_kw: float, rh_sp: float) -> tuple[float, float]:
+    """Kekuatan pengeringan AC dan target RH (tracker 3.20).
+
+    Bawaan (lama): kekuatan 0,6 x beban/kapasitas, target = setpoint RH engine.
+    Bila setelan zona ac_rh_equilibrium_pct diisi (AC split tanpa kontrol RH): target = RH keseimbangan
+    terukur, dan kekuatan = ac_dehum_strength saat AC mendinginkan, 0 saat tidak.
+    """
+    b = payload.building
+    eq = getattr(b, "ac_rh_equilibrium_pct", None)
+    if eq is None:
+        cap = max(1e-6, payload.hvac.cooling_capacity_kw)
+        return min(1.0, 0.6 * (hvac_cooling_kw / cap)), rh_sp
+    strength = float(getattr(b, "ac_dehum_strength", 1.0) or 0.0) if hvac_cooling_kw > 1e-6 else 0.0
+    return min(1.0, strength), float(eq)
+
+
+def step_heat_gains_kw(payload: PrecoolingEngineInput) -> list[float]:
+    """Beban panas tambahan per langkah (surya + penghuni + peralatan), tracker 3.11."""
+    mask = working_hour_mask(payload)
+    occ = payload.occupancy or []
+    by_ts = {o.timestamp: o for o in occ}
+    out = []
+    for i, w in enumerate(payload.weather):
+        o = by_ts.get(w.timestamp) or (occ[i] if len(occ) == len(payload.weather) else None)
+        working = bool(mask[i]) if mask is not None and i < len(mask) else (o.working_hour if o else False)
+        level = o.occupancy_level if (o is not None and o.occupancy_level > 0) else None
+        out.append(zone_heat_gains_kw(payload.building, w, level, working)["total_kw"])
+    return out
 
 
 def working_hour_mask(payload: PrecoolingEngineInput) -> list[bool] | None:
@@ -131,8 +173,12 @@ def simulate_candidate(payload: PrecoolingEngineInput, candidate: PrecoolingCand
     thermal = ThermalState(zone_temp_c=indoor0.zone_temp_c, mass_temp_c=indoor0.zone_temp_c)
     latent = init_latent_state(zone_temp_c=indoor0.zone_temp_c, zone_rh_pct=indoor0.zone_rh_pct)
 
-    r_k_per_kw, c_kwh_per_k = thermal_mass_params(payload.building.thermal_mass_class)
+    r_k_per_kw, c_kwh_per_k = building_thermal_params(payload.building)
+    hvac_gain = hvac_p_gain_kw_per_k(c_kwh_per_k, dt_h)
+    b2 = payload.building
+    two_node = getattr(b2, "mass_capacity_kwh_per_k", None) is not None
     internal_gain_kw = payload.building.internal_gain_w / 1000.0
+    gains_kw = step_heat_gains_kw(payload)
 
     schedule = build_schedule(payload, candidate)
 
@@ -160,13 +206,17 @@ def simulate_candidate(payload: PrecoolingEngineInput, candidate: PrecoolingCand
         t_sp = setpoint.temp_setpoint_c
         rh_sp = setpoint.rh_setpoint_pct
 
-        error = max(0.0, thermal.zone_temp_c - t_sp)
-        hvac_cooling_kw = min(hvac.cooling_capacity_kw, error * 8.0)
+        if two_node:
+            hvac_cooling_kw = hvac_cooling_2node(thermal, internal_gain_kw + gains_kw[i], t_sp, hvac.cooling_capacity_kw,
+                                                 r_k_per_kw, c_kwh_per_k, b2.air_gain_fraction, dt_h)
+        else:
+            error = max(0.0, thermal.zone_temp_c - t_sp)
+            hvac_cooling_kw = min(hvac.cooling_capacity_kw, error * hvac_gain)
 
         electrical_kw = hvac_cooling_kw / max(1e-6, hvac.cop)
 
         ventilation_factor = min(1.0, payload.building.ach * dt_h)
-        dehum_strength = min(1.0, 0.6 * (hvac_cooling_kw / max(1e-6, hvac.cooling_capacity_kw)))
+        dehum_strength, rh_target = _dehum_params(payload, hvac_cooling_kw, rh_sp)
         if latent_enabled:
             latent_next = step_latent_simple(
                 zone_temp_c=thermal.zone_temp_c,
@@ -174,7 +224,7 @@ def simulate_candidate(payload: PrecoolingEngineInput, candidate: PrecoolingCand
                 outdoor_rh_pct=w.outdoor_rh_pct,
                 ventilation_factor=ventilation_factor,
                 dehumidification_strength=dehum_strength,
-                target_rh_pct=rh_sp,
+                target_rh_pct=rh_target,
                 dt_hours=dt_h,
             )
         else:
@@ -195,15 +245,20 @@ def simulate_candidate(payload: PrecoolingEngineInput, candidate: PrecoolingCand
         total_kw = sensible_kw + latent_kw
         shr_val = shr(sensible_kw, total_kw)
 
-        thermal = step_thermal(
-            state=thermal,
-            outdoor_temp_c=w.outdoor_temp_c,
-            internal_gain_kw=internal_gain_kw,
-            hvac_sensible_kw=hvac_cooling_kw,
-            r_k_per_kw=r_k_per_kw,
-            c_kwh_per_k=c_kwh_per_k,
-            dt_hours=dt_h,
-        )
+        if two_node:
+            thermal = step_thermal_2node(thermal, w.outdoor_temp_c, internal_gain_kw + gains_kw[i], hvac_cooling_kw,
+                                         r_k_per_kw, c_kwh_per_k, b2.mass_r_out_k_per_kw,
+                                         b2.mass_capacity_kwh_per_k, b2.air_gain_fraction, dt_h)
+        else:
+            thermal = step_thermal(
+                state=thermal,
+                outdoor_temp_c=w.outdoor_temp_c,
+                internal_gain_kw=internal_gain_kw + gains_kw[i],
+                hvac_sensible_kw=hvac_cooling_kw,
+                r_k_per_kw=r_k_per_kw,
+                c_kwh_per_k=c_kwh_per_k,
+                dt_hours=dt_h,
+            )
         latent = latent_next
 
         pv_kw = payload.energy[i].pv_forecast_kw if payload.energy and i < len(payload.energy) else 0.0
@@ -307,8 +362,12 @@ def simulate_setpoint_schedule(
     thermal = ThermalState(zone_temp_c=indoor0.zone_temp_c, mass_temp_c=indoor0.zone_temp_c)
     latent = init_latent_state(zone_temp_c=indoor0.zone_temp_c, zone_rh_pct=indoor0.zone_rh_pct)
 
-    r_k_per_kw, c_kwh_per_k = thermal_mass_params(payload.building.thermal_mass_class)
+    r_k_per_kw, c_kwh_per_k = building_thermal_params(payload.building)
+    hvac_gain = hvac_p_gain_kw_per_k(c_kwh_per_k, dt_h)
+    b2 = payload.building
+    two_node = getattr(b2, "mass_capacity_kwh_per_k", None) is not None
     internal_gain_kw = payload.building.internal_gain_w / 1000.0
+    gains_kw = step_heat_gains_kw(payload)
 
     baseline_temp = payload.comfort_temp_max_c
     baseline_rh = payload.comfort_rh_max_pct
@@ -357,12 +416,16 @@ def simulate_setpoint_schedule(
         t_sp = float(temp_setpoints_c[i])
         rh_sp = float(rh_setpoints_pct[i])
 
-        error = max(0.0, thermal.zone_temp_c - t_sp)
-        hvac_cooling_kw = min(hvac.cooling_capacity_kw, error * 8.0)
+        if two_node:
+            hvac_cooling_kw = hvac_cooling_2node(thermal, internal_gain_kw + gains_kw[i], t_sp, hvac.cooling_capacity_kw,
+                                                 r_k_per_kw, c_kwh_per_k, b2.air_gain_fraction, dt_h)
+        else:
+            error = max(0.0, thermal.zone_temp_c - t_sp)
+            hvac_cooling_kw = min(hvac.cooling_capacity_kw, error * hvac_gain)
         electrical_kw = hvac_cooling_kw / max(1e-6, hvac.cop)
 
         ventilation_factor = min(1.0, payload.building.ach * dt_h)
-        dehum_strength = min(1.0, 0.6 * (hvac_cooling_kw / max(1e-6, hvac.cooling_capacity_kw)))
+        dehum_strength, rh_target = _dehum_params(payload, hvac_cooling_kw, rh_sp)
         if latent_enabled:
             latent_next = step_latent_simple(
                 zone_temp_c=thermal.zone_temp_c,
@@ -370,7 +433,7 @@ def simulate_setpoint_schedule(
                 outdoor_rh_pct=w.outdoor_rh_pct,
                 ventilation_factor=ventilation_factor,
                 dehumidification_strength=dehum_strength,
-                target_rh_pct=rh_sp,
+                target_rh_pct=rh_target,
                 dt_hours=dt_h,
             )
         else:
@@ -389,15 +452,20 @@ def simulate_setpoint_schedule(
 
         sensible_kw = hvac_cooling_kw
 
-        thermal = step_thermal(
-            state=thermal,
-            outdoor_temp_c=w.outdoor_temp_c,
-            internal_gain_kw=internal_gain_kw,
-            hvac_sensible_kw=hvac_cooling_kw,
-            r_k_per_kw=r_k_per_kw,
-            c_kwh_per_k=c_kwh_per_k,
-            dt_hours=dt_h,
-        )
+        if two_node:
+            thermal = step_thermal_2node(thermal, w.outdoor_temp_c, internal_gain_kw + gains_kw[i], hvac_cooling_kw,
+                                         r_k_per_kw, c_kwh_per_k, b2.mass_r_out_k_per_kw,
+                                         b2.mass_capacity_kwh_per_k, b2.air_gain_fraction, dt_h)
+        else:
+            thermal = step_thermal(
+                state=thermal,
+                outdoor_temp_c=w.outdoor_temp_c,
+                internal_gain_kw=internal_gain_kw + gains_kw[i],
+                hvac_sensible_kw=hvac_cooling_kw,
+                r_k_per_kw=r_k_per_kw,
+                c_kwh_per_k=c_kwh_per_k,
+                dt_hours=dt_h,
+            )
         latent = latent_next
 
         pv_kw = payload.energy[i].pv_forecast_kw if payload.energy and i < len(payload.energy) else 0.0
