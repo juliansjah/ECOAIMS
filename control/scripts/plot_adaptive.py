@@ -21,7 +21,7 @@ from matplotlib.patches import FancyBboxPatch
 
 R = Path("results/adaptive_l2"); RL = Path("results/adaptive_logger"); O = R / "fig"
 O.mkdir(parents=True, exist_ok=True)
-plt.rcParams.update({"font.family": "Liberation Serif", "font.size": 10, "axes.spines.top": False,
+plt.rcParams.update({"font.family": "serif", "font.serif": ["Times New Roman", "Liberation Serif", "DejaVu Serif"], "font.size": 10, "axes.spines.top": False,
                      "axes.spines.right": False, "axes.grid": True, "grid.alpha": 0.3, "savefig.dpi": 220})
 C1, C2, C3, C4, CG = "#1f4e79", "#c55a11", "#548235", "#7030a0", "#7f7f7f"
 BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
