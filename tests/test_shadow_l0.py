@@ -203,3 +203,30 @@ def test_mpc_recommender_refuses_without_weather_and_runs_with_it(logger_file, t
         sp = df2["setpoint_rekomendasi"].iloc[0]
         assert 18.0 <= sp <= 28.0 and df2["prediksi_energi_kwh"].iloc[0] >= 0
         assert l0.check_safety(df2)["range_violations"] == 0
+
+
+def test_recommender_uses_temp_forecaster_and_falls_back(tmp_path, logger_file):
+    """Ramalan fine-tuning AWS dipakai bila ada; bila peramal gagal, kembali ke persistensi (tercatat)."""
+    from ai_forecast.mpc_adapter import isolated_precooling_config
+    from precooling.service import PrecoolingEngineService
+
+    indoor = il.read_logger(logger_file)
+    idx = pd.date_range("2026-10-10", "2026-10-12 12:00", freq="1h")
+    w = pd.DataFrame({"outdoor_temp_c": 29.0 + 3 * np.sin(idx.hour / 24 * 2 * np.pi), "outdoor_rh_pct": 75.0}, index=idx)
+    calls = []
+
+    def good(t0, steps):
+        calls.append(t0)
+        return pd.Series(31.0, index=pd.DatetimeIndex(steps))
+    good.name = "peramal uji"
+
+    def bad(t0, steps):
+        raise RuntimeError("model hilang")
+
+    t = [pd.Timestamp("2026-10-12 12:00")]
+    with isolated_precooling_config(tmp_path / "cfg"):
+        svc = PrecoolingEngineService(output_dir=str(tmp_path / "out"))
+        d1 = l0.build_l0_dataset(t, indoor, l0.make_mpc_recommender(w, service=svc, temp_forecaster=good))
+        d2 = l0.build_l0_dataset(t, indoor, l0.make_mpc_recommender(w, service=svc, temp_forecaster=bad))
+    assert calls and "peramal uji" in d1["catatan"].iloc[0]
+    assert "peramal gagal" in d2["catatan"].iloc[0] and np.isfinite(d2["setpoint_rekomendasi"].iloc[0])

@@ -1,0 +1,377 @@
+{
+ "theta_batch": {
+  "a1": 0.6496945706871418,
+  "a2": 0.27078608179586144,
+  "bq0": -0.12043361123792688,
+  "bq1": -0.024170945875146153,
+  "bo0": -0.0483561432726452,
+  "bo1": 0.04986135482598164,
+  "bg0": 0.07009218013588168,
+  "bg1": 0.020594179043026226,
+  "c": 2.111408081868951
+ },
+ "poles_batch": [
+  0.9382898992781987,
+  0.2885953285910569
+ ],
+ "tau_batch_h": [
+  3.9248737306033457,
+  0.20117003401157804
+ ],
+ "dc_batch": {
+  "q": -1.8184826916765717,
+  "to": 0.01892887203349736,
+  "g": 1.140431379413975
+ },
+ "dc_true_q_nominal": -6.44,
+ "dc_true_q_after": -4.508,
+ "rls_vs_batch_rel_err_end": 1.2881502089313722e-10,
+ "rls_vs_batch_rel_err_1day": 0.8141314372785322,
+ "rls_vs_ls_langkah_sama_maks": 4.5040266632033576e-10,
+ "n_data_identifikasi": 670,
+ "validasi": {
+  "rmse_1step_k": 0.07420249670126543,
+  "rmse_sim_k": 0.46900730333249485,
+  "fit_sim_pct": 56.896588489523594,
+  "resid_mean_k": 0.019003601545799158,
+  "acf_within_bound_pct": 0.0,
+  "acf_bound": 0.07572140611005307,
+  "acf_lag1": 0.08504317316068793
+ },
+ "validasi_rls_lambda1": {
+  "rmse_1step_k": 0.07420249670028878,
+  "rmse_sim_k": 0.46900730333696844,
+  "fit_sim_pct": 56.89658848911245,
+  "resid_mean_k": 0.019003601543057663,
+  "acf_within_bound_pct": 0.0,
+  "acf_bound": 0.07572140611005307,
+  "acf_lag1": 0.08504317304334776
+ },
+ "theta_rls_lambda1": {
+  "a1": 0.6496945708000478,
+  "a2": 0.27078608169183915,
+  "bq0": -0.12043361123724797,
+  "bq1": -0.024170945862425658,
+  "bo0": -0.04835614325683326,
+  "bo1": 0.04986135481026812,
+  "bg0": 0.07009218013101269,
+  "bg1": 0.020594179039358496,
+  "c": 2.1114080816273963
+ },
+ "adaptif_maks_abs_pole": 0.972540036523132,
+ "adaptif_dc_q_akhir_p1": -1.7574879102060748,
+ "adaptif_dc_q_akhir_p2": -1.9822954339312724,
+ "adaptif_dc_g_akhir_p1": 1.0342144611539932,
+ "adaptif_dc_g_akhir_p2": 2.8144302813479283,
+ "hasil": {
+  "ob": {
+   "periode_1": {
+    "komfort_kh": 0.0,
+    "dalam_rentang_pct": 100.0,
+    "suhu_maks_c": 24.721296993499653,
+    "energi_kwh": 53.918526806957544,
+    "sp_rata_c": 22.0,
+    "pelanggaran_batas": 0,
+    "pelanggaran_laju": 0,
+    "rmse_1langkah_k": NaN
+   },
+   "periode_2": {
+    "komfort_kh": 0.0,
+    "dalam_rentang_pct": 100.0,
+    "suhu_maks_c": 25.439095338470718,
+    "energi_kwh": 75.26436436320826,
+    "sp_rata_c": 22.0,
+    "pelanggaran_batas": 0,
+    "pelanggaran_laju": 0,
+    "rmse_1langkah_k": NaN
+   },
+   "p2_hari_1_2": {
+    "komfort_kh": 0.0,
+    "dalam_rentang_pct": 100.0,
+    "suhu_maks_c": 25.439095338470718,
+    "energi_kwh": 37.99006647409938,
+    "sp_rata_c": 22.0,
+    "pelanggaran_batas": 0,
+    "pelanggaran_laju": 0,
+    "rmse_1langkah_k": NaN
+   },
+   "p2_hari_3_7": {
+    "komfort_kh": 0.0,
+    "dalam_rentang_pct": 100.0,
+    "suhu_maks_c": 25.37649595946254,
+    "energi_kwh": 37.27429788910888,
+    "sp_rata_c": 22.0,
+    "pelanggaran_batas": 0,
+    "pelanggaran_laju": 0,
+    "rmse_1langkah_k": NaN
+   }
+  },
+  "tetap": {
+   "periode_1": {
+    "komfort_kh": 0.0,
+    "dalam_rentang_pct": 100.0,
+    "suhu_maks_c": 25.939837194105777,
+    "energi_kwh": 41.917437550655784,
+    "sp_rata_c": 23.964285714285715,
+    "pelanggaran_batas": 0,
+    "pelanggaran_laju": 0,
+    "rmse_1langkah_k": 0.07694724985892282,
+    "mae_horison_k": 0.31420415116811695
+   },
+   "periode_2": {
+    "komfort_kh": 16.326694477602203,
+    "dalam_rentang_pct": 0.0,
+    "suhu_maks_c": 26.582402637276065,
+    "energi_kwh": 66.2966260418913,
+    "sp_rata_c": 23.583333333333332,
+    "pelanggaran_batas": 0,
+    "pelanggaran_laju": 0,
+    "rmse_1langkah_k": 0.21203361787478786,
+    "mae_horison_k": 1.0582887324724537
+   },
+   "p2_hari_1_2": {
+    "komfort_kh": 8.115521257435015,
+    "dalam_rentang_pct": 0.0,
+    "suhu_maks_c": 26.57962225125054,
+    "energi_kwh": 33.12008682604893,
+    "sp_rata_c": 23.583333333333332,
+    "pelanggaran_batas": 0,
+    "pelanggaran_laju": 0,
+    "rmse_1langkah_k": 0.2590240604622824,
+    "mae_horison_k": 1.0573367754844667
+   },
+   "p2_hari_3_7": {
+    "komfort_kh": 8.211173220167186,
+    "dalam_rentang_pct": 0.0,
+    "suhu_maks_c": 26.582402637276065,
+    "energi_kwh": 33.17653921584237,
+    "sp_rata_c": 23.583333333333332,
+    "pelanggaran_batas": 0,
+    "pelanggaran_laju": 0,
+    "rmse_1langkah_k": 0.1900109775601213,
+    "mae_horison_k": 1.0593603277893953
+   }
+  },
+  "adaptif": {
+   "periode_1": {
+    "komfort_kh": 0.0,
+    "dalam_rentang_pct": 100.0,
+    "suhu_maks_c": 25.81378276896184,
+    "energi_kwh": 42.65767392496968,
+    "sp_rata_c": 23.803571428571427,
+    "pelanggaran_batas": 0,
+    "pelanggaran_laju": 0,
+    "rmse_1langkah_k": 0.06576219085133538,
+    "mae_horison_k": 0.13384806566678534
+   },
+   "periode_2": {
+    "komfort_kh": 0.4959113400658719,
+    "dalam_rentang_pct": 86.76470588235294,
+    "suhu_maks_c": 26.205982894631394,
+    "energi_kwh": 73.76095318805267,
+    "sp_rata_c": 22.595238095238095,
+    "pelanggaran_batas": 0,
+    "pelanggaran_laju": 0,
+    "rmse_1langkah_k": 0.0685852860968287,
+    "mae_horison_k": 0.20051079102549368
+   },
+   "p2_hari_1_2": {
+    "komfort_kh": 0.4959113400658719,
+    "dalam_rentang_pct": 73.52941176470588,
+    "suhu_maks_c": 26.205982894631394,
+    "energi_kwh": 37.15575703118365,
+    "sp_rata_c": 22.69047619047619,
+    "pelanggaran_batas": 0,
+    "pelanggaran_laju": 0,
+    "rmse_1langkah_k": 0.07809591343876536,
+    "mae_horison_k": 0.3158003435128351
+   },
+   "p2_hari_3_7": {
+    "komfort_kh": 0.0,
+    "dalam_rentang_pct": 100.0,
+    "suhu_maks_c": 25.831061664128647,
+    "energi_kwh": 36.60519615686902,
+    "sp_rata_c": 22.5,
+    "pelanggaran_batas": 0,
+    "pelanggaran_laju": 0,
+    "rmse_1langkah_k": 0.0643888917301993,
+    "mae_horison_k": 0.08564522143755558
+   },
+   "n_update": 1344,
+   "n_reject": 0
+  },
+  "oracle": {
+   "periode_1": {
+    "komfort_kh": 0.0,
+    "dalam_rentang_pct": 100.0,
+    "suhu_maks_c": 25.939837194105777,
+    "energi_kwh": 41.917437550655784,
+    "sp_rata_c": 23.964285714285715,
+    "pelanggaran_batas": 0,
+    "pelanggaran_laju": 0,
+    "rmse_1langkah_k": NaN,
+    "mae_horison_k": 0.0676280079385505
+   },
+   "periode_2": {
+    "komfort_kh": 0.0,
+    "dalam_rentang_pct": 100.0,
+    "suhu_maks_c": 25.940585812986647,
+    "energi_kwh": 74.36263112666053,
+    "sp_rata_c": 22.5,
+    "pelanggaran_batas": 0,
+    "pelanggaran_laju": 0,
+    "rmse_1langkah_k": NaN,
+    "mae_horison_k": 0.060541024473816686
+   },
+   "p2_hari_1_2": {
+    "komfort_kh": 0.0,
+    "dalam_rentang_pct": 100.0,
+    "suhu_maks_c": 25.940585812986647,
+    "energi_kwh": 37.87735201142565,
+    "sp_rata_c": 22.5,
+    "pelanggaran_batas": 0,
+    "pelanggaran_laju": 0,
+    "rmse_1langkah_k": NaN,
+    "mae_horison_k": 0.061422363725915384
+   },
+   "p2_hari_3_7": {
+    "komfort_kh": 0.0,
+    "dalam_rentang_pct": 100.0,
+    "suhu_maks_c": 25.820513792458808,
+    "energi_kwh": 36.48527911523488,
+    "sp_rata_c": 22.5,
+    "pelanggaran_batas": 0,
+    "pelanggaran_laju": 0,
+    "rmse_1langkah_k": NaN,
+    "mae_horison_k": 0.059738658963000575
+   }
+  }
+ },
+ "sensitivitas_lambda": {
+  "0.98": {
+   "std_dc_q_p1": 0.13748050013654697,
+   "std_bq0_p1": 0.007988077869892396,
+   "memori_jam": 12.49999999999999,
+   "maks_abs_pole": 0.9791400754858479,
+   "p1_komfort_kh": 0.0,
+   "p2_komfort_kh": 0.0,
+   "p2b_komfort_kh": 0.0,
+   "p1_rmse_1langkah_k": 0.06556839262045361,
+   "p2_rmse_1langkah_k": 0.06627725121524371,
+   "energi_p2_kwh": 74.0787470309021,
+   "n_update": 1344,
+   "n_reject": 0
+  },
+  "0.99": {
+   "std_dc_q_p1": 0.06395794242012247,
+   "std_bq0_p1": 0.0037176160853348607,
+   "memori_jam": 24.99999999999998,
+   "maks_abs_pole": 0.972540036523132,
+   "p1_komfort_kh": 0.0,
+   "p2_komfort_kh": 0.4959113400658719,
+   "p2b_komfort_kh": 0.0,
+   "p1_rmse_1langkah_k": 0.06576219085133538,
+   "p2_rmse_1langkah_k": 0.0685852860968287,
+   "energi_p2_kwh": 73.76095318805267,
+   "n_update": 1344,
+   "n_reject": 0
+  },
+  "0.995": {
+   "std_dc_q_p1": 0.0465905608392397,
+   "std_bq0_p1": 0.0028820596237829794,
+   "memori_jam": 49.99999999999996,
+   "maks_abs_pole": 0.9517097902355673,
+   "p1_komfort_kh": 0.0,
+   "p2_komfort_kh": 1.290117209540452,
+   "p2b_komfort_kh": 0.0,
+   "p1_rmse_1langkah_k": 0.06676143875482266,
+   "p2_rmse_1langkah_k": 0.07676119343912034,
+   "energi_p2_kwh": 73.49413458343412,
+   "n_update": 1344,
+   "n_reject": 0
+  },
+  "0.999": {
+   "std_dc_q_p1": 0.03990809412187089,
+   "std_bq0_p1": 0.0022979362680994207,
+   "memori_jam": 249.99999999999977,
+   "maks_abs_pole": 0.9453063349129417,
+   "p1_komfort_kh": 0.0,
+   "p2_komfort_kh": 4.7557390344376484,
+   "p2b_komfort_kh": 0.5107320373847326,
+   "p1_rmse_1langkah_k": 0.06793321732626818,
+   "p2_rmse_1langkah_k": 0.10066742621217267,
+   "energi_p2_kwh": 70.89057875252132,
+   "n_update": 1344,
+   "n_reject": 0
+  },
+  "1.0": {
+   "std_dc_q_p1": 0.03879702225997693,
+   "std_bq0_p1": 0.002116923152590216,
+   "memori_jam": null,
+   "maks_abs_pole": 0.9454096567453225,
+   "p1_komfort_kh": 0.0,
+   "p2_komfort_kh": 7.309478782755514,
+   "p2b_komfort_kh": 2.154174629953811,
+   "p1_rmse_1langkah_k": 0.06831241107755201,
+   "p2_rmse_1langkah_k": 0.11250469209386713,
+   "energi_p2_kwh": 69.61360507756523,
+   "n_update": 1344,
+   "n_reject": 0
+  }
+ },
+ "lupa_bersyarat": {
+  "p2_komfort_kh": 3.654103990768368,
+  "p2b_komfort_kh": 0.1195997531420403,
+  "p2_mae_horison_k": 0.4094471524223779,
+  "energi_p2_kwh": 71.4060800178446,
+  "maks_abs_pole": 0.9437777811130978
+ },
+ "mpc": {
+  "w_move": 1.0,
+  "w_comfort": 30.0,
+  "w_energy": 1.0,
+  "cop": 3.0,
+  "horison_jam": 8.0,
+  "lambda": 0.99
+ },
+ "perubahan_setpoint_jam_ac": {
+  "ob": 0,
+  "tetap": 10,
+  "adaptif": 7,
+  "oracle": 2
+ },
+ "mrac": {
+  "p": {
+   "periode_1": {
+    "suhu_rata_c": 25.77470298935421,
+    "rms_galat_setpoint_k": 1.7776423340656855,
+    "suhu_maks_c": 25.9507541809128,
+    "energi_kwh": 41.78326751256086,
+    "rms_galat_model_ref_k": null
+   },
+   "periode_2": {
+    "suhu_rata_c": 26.746964133684795,
+    "rms_galat_setpoint_k": 2.7519298437323387,
+    "suhu_maks_c": 26.94826862196529,
+    "energi_kwh": 62.6376029198013,
+    "rms_galat_model_ref_k": null
+   }
+  },
+  "mrac": {
+   "periode_1": {
+    "suhu_rata_c": 24.16225426030416,
+    "rms_galat_setpoint_k": 0.32426018059175604,
+    "suhu_maks_c": 25.31039453785615,
+    "energi_kwh": 54.57157539138038,
+    "rms_galat_model_ref_k": 0.17333329438260264
+   },
+   "periode_2": {
+    "suhu_rata_c": 24.158166354418082,
+    "rms_galat_setpoint_k": 0.2972518965681203,
+    "suhu_maks_c": 25.00751517607596,
+    "energi_kwh": 88.06851884255751,
+    "rms_galat_model_ref_k": 0.18724740399339052
+   }
+  }
+ }
+}

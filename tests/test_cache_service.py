@@ -54,9 +54,10 @@ def mock_redis():
 
 
 @pytest.fixture
-def cache_service(mock_redis):
-    """Create cache service with mocked Redis"""
-    return CacheService(redis_url="redis://localhost:6379", redis_prefix="test:indoor")
+def cache_service(mock_redis, tmp_path):
+    """Create cache service with mocked Redis and an isolated snapshot folder"""
+    return CacheService(redis_url="redis://localhost:6379", redis_prefix="test:indoor",
+                        snapshots_dir=str(tmp_path / "cache_snapshots"))
 
 
 class TestZoneSnapshot:
@@ -223,7 +224,8 @@ class TestCacheService:
         # Mock Redis responses
         mock_redis.get.side_effect = [
             json.dumps({"version": 1, "timestamp": "2024-01-01T00:00:00Z", "hash": "abc123"}),  # latest
-            b"compressed_data"  # data
+            b"compressed_data",  # data
+            None,  # metadata snapshot (tidak ada, jadi hash tidak diverifikasi)
         ]
         
         # Mock decompression
@@ -237,7 +239,7 @@ class TestCacheService:
             assert result == {"test": "data"}
             
             # Verify Redis calls
-            assert mock_redis.get.call_count == 2
+            assert mock_redis.get.call_count == 3
     
     @pytest.mark.asyncio
     async def test_get_zone_snapshot_missing(self, cache_service, mock_redis):
@@ -270,8 +272,9 @@ class TestCacheService:
         mock_redis.get.return_value = json.dumps({"id": 999, "zone_id": "test_zone"})
         mock_redis.exists.return_value = False
         
-        # Run reconciliation
-        report = await cache_service.reconcile_zone("test_zone")
+        # Run reconciliation (pakai sesi DB uji, bukan DB asli)
+        with patch("api.cache_service.SessionLocal", return_value=db_session):
+            report = await cache_service.reconcile_zone("test_zone")
         
         # Verify report structure
         assert report["zone_id"] == "test_zone"
