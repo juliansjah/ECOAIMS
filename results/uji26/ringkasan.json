@@ -19,6 +19,8 @@
   "t_luar_c": 28.94,
   "t_luar_maks_c": 31.5,
   "hari_tanpa_cuaca_lengkap": [],
+  "n_hari_dengan_cuaca": 7,
+  "t_ruang_hari_dengan_cuaca_c": 25.97,
   "selisih_ruang_luar_c": -2.97,
   "radiasi_w_m2": null
  },
@@ -44,7 +46,9 @@
    "2026-12-03",
    "2026-12-04"
   ],
-  "selisih_ruang_luar_c": -2.8,
+  "n_hari_dengan_cuaca": 2,
+  "t_ruang_hari_dengan_cuaca_c": 25.83,
+  "selisih_ruang_luar_c": -2.76,
   "radiasi_w_m2": null
  },
  "koreksi_suhu_luar": {

@@ -111,8 +111,10 @@ def ringkas(d: pd.DataFrame, a: str, b: str) -> dict:
            "rh_pct": _f(x["rh"].mean(), 1), "co2_ppm": _f(x["co2"].mean(), 0),
            "t_luar_c": _f(x["t_luar"].mean()), "t_luar_maks_c": _f(x["t_luar_maks"].max(), 1),
            "hari_tanpa_cuaca_lengkap": [t.strftime("%Y-%m-%d") for t in x.index[x["jam_cuaca"] < (JAM_SELESAI - JAM_MULAI)]]}
-    out["selisih_ruang_luar_c"] = (None if out["t_ruang_c"] is None or out["t_luar_c"] is None
-                                   else round(out["t_ruang_c"] - out["t_luar_c"], 2))
+    ada = x[x["jam_cuaca"] > 0]                                # selisih hanya pada hari yang punya suhu luar
+    out["n_hari_dengan_cuaca"] = int(len(ada))
+    out["t_ruang_hari_dengan_cuaca_c"] = _f(ada["t_ruang"].mean()) if len(ada) else None
+    out["selisih_ruang_luar_c"] = _f((ada["t_ruang"] - ada["t_luar"]).mean()) if len(ada) else None
     if "radiasi" in x:
         out["radiasi_w_m2"] = _f(x["radiasi"].mean(), 0)
     return out
@@ -131,10 +133,12 @@ def koreksi_suhu_luar(h: pd.DataFrame, d: pd.DataFrame, base: tuple, uji: tuple)
         return {"tersedia": False, "catatan": "Suhu luar belum lengkap. Perbarui NASA POWER dulu.",
                 "jam_baseline": int(len(B)), "jam_uji": int(len(U))}
     b, a = np.polyfit(B["T2M"], B["t"], 1)
-    r = float(np.corrcoef(B["T2M"], B["t"])[0, 1])
+    with np.errstate(invalid="ignore", divide="ignore"):
+        r = float(np.corrcoef(B["T2M"], B["t"])[0, 1])
+    r = round(r, 2) if np.isfinite(r) else None
     tebak = a + b * U["T2M"]
     return {"tersedia": True, "jam_baseline": int(len(B)), "jam_uji": int(len(U)),
-            "kemiringan_c_per_c": round(float(b), 3), "r": round(r, 2),
+            "kemiringan_c_per_c": round(float(b), 3), "r": r,
             "t_ruang_uji_aktual_c": round(float(U["t"].mean()), 2),
             "t_ruang_uji_bila_setpoint_ob_c": round(float(tebak.mean()), 2),
             "pengaruh_setpoint26_c": round(float((U["t"] - tebak).mean()), 2),
@@ -166,6 +170,7 @@ def _cetak(res: dict) -> None:
     baris = [("Jumlah hari", "n_hari"), ("Suhu ruang rata-rata (°C)", "t_ruang_c"), ("Suhu ruang tertinggi (°C)", "t_ruang_maks_c"),
              ("Waktu nyaman 23-26 °C (%)", "nyaman_pct"), ("Kelebihan > 26 °C (K·jam/hari)", "lebih_kjam_per_hari"),
              ("RH rata-rata (%)", "rh_pct"), ("CO2 rata-rata (ppm)", "co2_ppm"),
+             ("Hari dengan suhu luar", "n_hari_dengan_cuaca"), ("Suhu ruang pada hari itu (°C)", "t_ruang_hari_dengan_cuaca_c"),
              ("Suhu luar rata-rata NASA (°C)", "t_luar_c"), ("Suhu luar tertinggi NASA (°C)", "t_luar_maks_c"),
              ("Selisih ruang - luar (°C)", "selisih_ruang_luar_c"), ("Radiasi matahari (W/m²)", "radiasi_w_m2")]
     print(f"{'Ukuran':34s} {'Setpoint OB':>12s} {'Setpoint 26':>12s}")

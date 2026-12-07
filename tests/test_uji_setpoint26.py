@@ -16,7 +16,7 @@ def _logger(tmp_path):
         for k in range(24 * 6):
             ts = day + pd.Timedelta(minutes=10 * k)
             ac = kerja and 6 <= ts.hour < 17
-            t = (25.6 if uji else 26.0) if ac else 28.0
+            t = ((25.6 if uji else 26.0) - 0.1 * (day.day % 3)) if ac else 28.0
             rows.append((ts, t, 50.0 if ac else 70.0, 900.0))
     p = tmp_path / "logger.csv"
     pd.DataFrame(rows, columns=["ts", "t", "rh", "co2"]).to_csv(p, index=False)
@@ -36,9 +36,10 @@ def test_ringkasan_dan_keluaran(tmp_path):
     res = u26.jalankan(_logger(tmp_path), _cuaca(tmp_path), tmp_path / "out")
     B, U = res["baseline_setpoint_ob"], res["uji_setpoint26"]
     assert B["n_hari"] == 8 and U["n_hari"] == 5          # 10-19 Nov hari kerja, 30 Nov-4 Des
-    assert B["t_ruang_c"] == 26.0 and U["t_ruang_c"] == 25.6
+    assert abs(B["t_ruang_c"] - 25.9) < 0.1 and abs(U["t_ruang_c"] - 25.5) < 0.1
     assert U["nyaman_pct"] == 100.0 and B["lebih_kjam_per_hari"] == 0.0
-    assert U["t_luar_c"] is not None and U["hari_tanpa_cuaca_lengkap"] == []
+    assert U["t_luar_c"] is not None and U["hari_tanpa_cuaca_lengkap"] == [] and U["n_hari_dengan_cuaca"] == 5
+    assert res["koreksi_suhu_luar"]["r"] is not None
     k = res["koreksi_suhu_luar"]
     assert k["tersedia"] and k["pengaruh_setpoint26_c"] < 0
     assert (tmp_path / "out" / "per_hari.csv").exists()
@@ -47,7 +48,7 @@ def test_ringkasan_dan_keluaran(tmp_path):
 
 def test_cuaca_belum_lengkap(tmp_path):
     res = u26.jalankan(_logger(tmp_path), _cuaca(tmp_path, "2026-11-21 23:00"), tmp_path / "out")
-    assert res["uji_setpoint26"]["t_luar_c"] is None
+    assert res["uji_setpoint26"]["t_luar_c"] is None and res["uji_setpoint26"]["selisih_ruang_luar_c"] is None
     assert len(res["uji_setpoint26"]["hari_tanpa_cuaca_lengkap"]) == 5
     assert res["koreksi_suhu_luar"]["tersedia"] is False
     assert res["data_cuaca_sampai"].startswith("2026-11-21T23")
