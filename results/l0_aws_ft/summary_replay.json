@@ -1,0 +1,30 @@
+{
+  "generated_at": "2026-11-24T16:00:30",
+  "mode": "replay",
+  "zone": "floor2_a",
+  "backend": "mpc",
+  "logger_file": "CHA01001_bagian 4.XLS",
+  "logger_sha256": "e7b08f14cd6f1ebe4fde39d61f95561ca414d1becdacdfc679ac20d8d41a3bc7",
+  "weather_file": "aws_serpong_hourly.csv",
+  "n_steps": 52,
+  "n_recommendations": 52,
+  "n_without_recommendation": 0,
+  "logger_gap_pct": 0.02,
+  "safety": {
+    "n_recommendations": 52,
+    "limits_c": [
+      18.0,
+      28.0
+    ],
+    "range_violations": 0,
+    "range_violation_times": [],
+    "rate_check": "diperiksa",
+    "max_rate_c_per_h": 1.5,
+    "rate_violations": 0,
+    "passes": true
+  },
+  "csv": "results\\l0_aws_ft\\l0_replay.csv",
+  "calibration": "manual",
+  "temp_forecast": "model5_mlp fine-tuning AWS + hibrida (dayahead)",
+  "calibration_accepted_days": 0
+}

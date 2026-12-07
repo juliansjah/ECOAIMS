@@ -1,0 +1,631 @@
+[
+  {
+    "layer": "L1",
+    "name": "Urutan dan embargo temp/nowcast",
+    "status": "LULUS",
+    "detail": "train 2006-01-01 00..2021-12-31 17, val 2022-01-01 00..2022-12-31 17, test 2023-01-01 00..2024-12-31 22; target terjauh train 2021-12-31 23, target terjauh val 2022-12-31 23",
+    "data": {
+      "n_train": 140250,
+      "n_val": 8754,
+      "n_test": 17543
+    }
+  },
+  {
+    "layer": "L1",
+    "name": "Tidak ada t0 ganda antar fold temp/nowcast",
+    "status": "LULUS",
+    "detail": "0 t0 dipakai di lebih dari satu fold",
+    "data": {}
+  },
+  {
+    "layer": "L2",
+    "name": "Target = nilai sumber di t0+h temp/nowcast",
+    "status": "LULUS",
+    "detail": "999,267 pasangan dibandingkan, selisih terbesar 0",
+    "data": {}
+  },
+  {
+    "layer": "L3",
+    "name": "Fitur hanya dari data <= t0 temp/nowcast",
+    "status": "LULUS",
+    "detail": "fitur 500 baris terakhir sebelum tiap titik potong identik",
+    "data": {
+      "n_cuts": 6
+    }
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model1_xgboost temp/nowcast",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2006-01-01..2021-12-31 17",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model1_xgboost temp/nowcast",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2024-01-01 11 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model1_xgboost temp/nowcast",
+    "status": "LULUS",
+    "detail": "105,243 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model2_lightgbm temp/nowcast",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2006-01-01..2021-12-31 17",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model2_lightgbm temp/nowcast",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2024-01-01 11 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model2_lightgbm temp/nowcast",
+    "status": "LULUS",
+    "detail": "105,243 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model3_lstm temp/nowcast",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2006-01-01..2021-12-31 17",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model3_lstm temp/nowcast",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2024-01-01 11 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model3_lstm temp/nowcast",
+    "status": "LULUS",
+    "detail": "105,243 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model4_prophet temp/nowcast",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2006-01-01..2021-12-31 17",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model4_prophet temp/nowcast",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2024-01-01 11 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model4_prophet temp/nowcast",
+    "status": "LULUS",
+    "detail": "105,243 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model5_mlp temp/nowcast",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2006-01-01..2021-12-31 17; scaler/imputer = hasil fit ulang dari train",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model5_mlp temp/nowcast",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2024-01-01 11 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model5_mlp temp/nowcast",
+    "status": "LULUS",
+    "detail": "105,243 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L1",
+    "name": "Urutan dan embargo temp/dayahead",
+    "status": "LULUS",
+    "detail": "train 2006-01-01 00..2021-12-30 23, val 2022-01-01 00..2022-12-30 23, test 2023-01-01 00..2024-12-31 22; target terjauh train 2021-12-31 23, target terjauh val 2022-12-31 23",
+    "data": {
+      "n_train": 140232,
+      "n_val": 8736,
+      "n_test": 17543
+    }
+  },
+  {
+    "layer": "L1",
+    "name": "Tidak ada t0 ganda antar fold temp/dayahead",
+    "status": "LULUS",
+    "detail": "0 t0 dipakai di lebih dari satu fold",
+    "data": {}
+  },
+  {
+    "layer": "L2",
+    "name": "Target = nilai sumber di t0+h temp/dayahead",
+    "status": "LULUS",
+    "detail": "3,995,988 pasangan dibandingkan, selisih terbesar 0",
+    "data": {}
+  },
+  {
+    "layer": "L3",
+    "name": "Fitur hanya dari data <= t0 temp/dayahead",
+    "status": "LULUS",
+    "detail": "fitur 500 baris terakhir sebelum tiap titik potong identik",
+    "data": {
+      "n_cuts": 6
+    }
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model1_xgboost temp/dayahead",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2006-01-01..2021-12-30 23",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model1_xgboost temp/dayahead",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2024-01-01 11 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model1_xgboost temp/dayahead",
+    "status": "LULUS",
+    "detail": "420,756 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model2_lightgbm temp/dayahead",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2006-01-01..2021-12-30 23",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model2_lightgbm temp/dayahead",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2024-01-01 11 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model2_lightgbm temp/dayahead",
+    "status": "LULUS",
+    "detail": "420,756 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model3_lstm temp/dayahead",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2006-01-01..2021-12-30 23",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model3_lstm temp/dayahead",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2024-01-01 11 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model3_lstm temp/dayahead",
+    "status": "LULUS",
+    "detail": "420,756 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model4_prophet temp/dayahead",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2006-01-01..2021-12-30 23",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model4_prophet temp/dayahead",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2024-01-01 11 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model4_prophet temp/dayahead",
+    "status": "LULUS",
+    "detail": "420,756 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model5_mlp temp/dayahead",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2006-01-01..2021-12-30 23; scaler/imputer = hasil fit ulang dari train",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model5_mlp temp/dayahead",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2024-01-01 11 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model5_mlp temp/dayahead",
+    "status": "LULUS",
+    "detail": "420,756 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L1",
+    "name": "Urutan dan embargo load/nowcast",
+    "status": "LULUS",
+    "detail": "train 2026-04-21 10..2026-06-08 09, val 2026-06-08 16..2026-06-18 17, test 2026-06-19 00..2026-06-29 07; target terjauh train 2026-06-08 15, target terjauh val 2026-06-18 23",
+    "data": {
+      "n_train": 983,
+      "n_val": 210,
+      "n_test": 202
+    }
+  },
+  {
+    "layer": "L1",
+    "name": "Tidak ada t0 ganda antar fold load/nowcast",
+    "status": "LULUS",
+    "detail": "0 t0 dipakai di lebih dari satu fold",
+    "data": {}
+  },
+  {
+    "layer": "L2",
+    "name": "Target = nilai sumber di t0+h load/nowcast",
+    "status": "LULUS",
+    "detail": "6,741 pasangan dibandingkan, selisih terbesar 0",
+    "data": {}
+  },
+  {
+    "layer": "L3",
+    "name": "Fitur hanya dari data <= t0 load/nowcast",
+    "status": "LULUS",
+    "detail": "fitur 500 baris terakhir sebelum tiap titik potong identik",
+    "data": {
+      "n_cuts": 6
+    }
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model1_xgboost load/nowcast",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2026-04-21..2026-06-08 09",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model1_xgboost load/nowcast",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2026-06-24 06 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model1_xgboost load/nowcast",
+    "status": "LULUS",
+    "detail": "921 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model2_lightgbm load/nowcast",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2026-04-21..2026-06-08 09",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model2_lightgbm load/nowcast",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2026-06-24 06 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model2_lightgbm load/nowcast",
+    "status": "LULUS",
+    "detail": "921 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model3_lstm load/nowcast",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2026-04-21..2026-06-08 09",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model3_lstm load/nowcast",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2026-06-24 06 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model3_lstm load/nowcast",
+    "status": "LULUS",
+    "detail": "921 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model4_prophet load/nowcast",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2026-04-21..2026-06-08 09",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model4_prophet load/nowcast",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2026-06-24 06 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model4_prophet load/nowcast",
+    "status": "LULUS",
+    "detail": "921 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model5_mlp load/nowcast",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2026-04-21..2026-06-08 09; scaler/imputer = hasil fit ulang dari train",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model5_mlp load/nowcast",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2026-06-24 06 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model5_mlp load/nowcast",
+    "status": "LULUS",
+    "detail": "921 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L1",
+    "name": "Urutan dan embargo load/dayahead",
+    "status": "LULUS",
+    "detail": "train 2026-04-21 10..2026-06-07 15, val 2026-06-08 16..2026-06-17 23, test 2026-06-19 00..2026-06-29 07; target terjauh train 2026-06-08 15, target terjauh val 2026-06-18 23",
+    "data": {
+      "n_train": 1134,
+      "n_val": 224,
+      "n_test": 248
+    }
+  },
+  {
+    "layer": "L1",
+    "name": "Tidak ada t0 ganda antar fold load/dayahead",
+    "status": "LULUS",
+    "detail": "0 t0 dipakai di lebih dari satu fold",
+    "data": {}
+  },
+  {
+    "layer": "L2",
+    "name": "Target = nilai sumber di t0+h load/dayahead",
+    "status": "LULUS",
+    "detail": "26,150 pasangan dibandingkan, selisih terbesar 0",
+    "data": {}
+  },
+  {
+    "layer": "L3",
+    "name": "Fitur hanya dari data <= t0 load/dayahead",
+    "status": "LULUS",
+    "detail": "fitur 500 baris terakhir sebelum tiap titik potong identik",
+    "data": {
+      "n_cuts": 6
+    }
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model1_xgboost load/dayahead",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2026-04-21..2026-06-07 15",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model1_xgboost load/dayahead",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2026-06-24 04 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model1_xgboost load/dayahead",
+    "status": "LULUS",
+    "detail": "3,639 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model2_lightgbm load/dayahead",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2026-04-21..2026-06-07 15",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model2_lightgbm load/dayahead",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2026-06-24 04 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model2_lightgbm load/dayahead",
+    "status": "LULUS",
+    "detail": "3,639 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model3_lstm load/dayahead",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2026-04-21..2026-06-07 15",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model3_lstm load/dayahead",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2026-06-24 04 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model3_lstm load/dayahead",
+    "status": "LULUS",
+    "detail": "3,639 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model4_prophet load/dayahead",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2026-04-21..2026-06-07 15",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model4_prophet load/dayahead",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2026-06-24 04 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model4_prophet load/dayahead",
+    "status": "LULUS",
+    "detail": "3,639 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L4",
+    "name": "Fit hanya dari train model5_mlp load/dayahead",
+    "status": "LULUS",
+    "detail": "periode latih bundle 2026-04-21..2026-06-07 15; scaler/imputer = hasil fit ulang dari train",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Ramalan tidak memakai masa depan model5_mlp load/dayahead",
+    "status": "LULUS",
+    "detail": "48 ramalan sebelum 2026-06-24 04 identik",
+    "data": {}
+  },
+  {
+    "layer": "L5",
+    "name": "Berkas prediksi hanya fold uji model5_mlp load/dayahead",
+    "status": "LULUS",
+    "detail": "3,639 baris, 0 baris t0 di periode latih/validasi",
+    "data": {}
+  },
+  {
+    "layer": "L6",
+    "name": "Fold fine-tuning AWS nowcast",
+    "status": "LULUS",
+    "detail": "train s.d. 2025-10-31 17 -> val mulai 2025-11-01 00; val s.d. 2025-11-30 17 -> select mulai 2025-12-01 00; select s.d. 2025-12-31 17 -> test mulai 2026-01-01 00",
+    "data": {
+      "train": 6768,
+      "val": 714,
+      "select": 738,
+      "test": 7467
+    }
+  },
+  {
+    "layer": "L6",
+    "name": "Fold fine-tuning AWS dayahead",
+    "status": "LULUS",
+    "detail": "train s.d. 2025-10-30 23 -> val mulai 2025-11-01 00; val s.d. 2025-11-29 23 -> select mulai 2025-12-01 00; select s.d. 2025-12-30 23 -> test mulai 2026-01-01 00",
+    "data": {
+      "train": 6804,
+      "val": 696,
+      "select": 720,
+      "test": 7478
+    }
+  },
+  {
+    "layer": "L6",
+    "name": "Offset tekanan NASA-AWS hanya dari 2025",
+    "status": "LULUS",
+    "detail": "offset dipakai -3.340 kPa, hitung ulang 2025 -3.340 kPa",
+    "data": {}
+  },
+  {
+    "layer": "L6",
+    "name": "Hasil fine-tuning tersimpan dengan tahun yang benar",
+    "status": "LULUS",
+    "detail": "tahun fine-tuning 2025, uji 2026",
+    "data": {}
+  },
+  {
+    "layer": "L6",
+    "name": "Hasil fine-tuning dibuat dengan embargo antar fold",
+    "status": "LULUS",
+    "detail": "embargo horizon maksimum task jam",
+    "data": {}
+  },
+  {
+    "layer": "L7",
+    "name": "Pembacaan logger <= t (l0)",
+    "status": "LULUS",
+    "detail": "52 baris, 0 baris memakai pembacaan sesudah t",
+    "data": {}
+  },
+  {
+    "layer": "L7",
+    "name": "Pembacaan logger <= t (l0_aws_ft)",
+    "status": "LULUS",
+    "detail": "52 baris, 0 baris memakai pembacaan sesudah t",
+    "data": {}
+  },
+  {
+    "layer": "L7",
+    "name": "Ramalan AWS di t0 tidak memakai data sesudah t0 (model5_mlp)",
+    "status": "LULUS",
+    "detail": "t0 2026-06-05 20, ramalan 24 jam identik",
+    "data": {}
+  },
+  {
+    "layer": "L8",
+    "name": "Kalibrasi hari D hanya dari data sebelum D",
+    "status": "LULUS",
+    "detail": "hari 2026-11-07: parameter identik",
+    "data": {}
+  }
+]

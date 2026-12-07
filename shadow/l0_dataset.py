@@ -27,7 +27,8 @@ import pandas as pd
 MODES = ("replay", "live")
 SETPOINT_LIMITS = (18.0, 28.0)
 L0_COLUMNS = ["t", "mode", "zone", "ac_status", "setpoint_aktual", "setpoint_rekomendasi",
-              "prediksi_energi_kwh", "prediksi_suhu_ruang_c", "suhu_ruang_terukur_c", "rh_terukur_pct",
+              "prediksi_energi_kwh", "prediksi_suhu_ruang_c", "prediksi_suhu_c", "prediksi_rh_saran_pct", "prediksi_rh_pct",
+              "prediksi_co2_ppm", "saran_ventilasi", "suhu_ruang_terukur_c", "rh_terukur_pct",
               "co2_terukur_ppm", "last_obs_time", "n_obs_used", "source_sha256", "catatan"]
 
 Recommender = Callable[[pd.Timestamp, pd.DataFrame], "dict | None"]
@@ -117,6 +118,7 @@ def build_l0_dataset(times: Iterable, indoor: pd.DataFrame, recommender: Recomme
             "setpoint_rekomendasi": (rec or {}).get("setpoint_rekomendasi", np.nan),
             "prediksi_energi_kwh": (rec or {}).get("prediksi_energi_kwh", np.nan),
             "prediksi_suhu_ruang_c": (rec or {}).get("prediksi_suhu_ruang_c", np.nan),
+            "prediksi_rh_saran_pct": (rec or {}).get("prediksi_rh_saran_pct", np.nan),
             "suhu_ruang_terukur_c": float(last["temp_c"]) if last is not None and "temp_c" in last else np.nan,
             "rh_terukur_pct": float(last["rh_pct"]) if last is not None and "rh_pct" in last else np.nan,
             "co2_terukur_ppm": float(last["co2_ppm"]) if last is not None and "co2_ppm" in last else np.nan,
@@ -176,12 +178,16 @@ def check_safety(df: pd.DataFrame, limits: tuple[float, float] = SETPOINT_LIMITS
 # ---------------------------------------------------------------------------
 def make_mpc_recommender(measured_weather: pd.DataFrame, zone: str = "floor2_a", backend: str = "mpc",
                          horizon_h: int = 8, max_weather_age_h: float = 2.0, service=None,
-                         holidays=()) -> Recommender:
+                         holidays=(), temp_forecaster=None, weather_delay_h: float = 0.0) -> Recommender:
     """Rekomendasi per t0 dari engine precooling, hanya dengan data <= t0.
 
     - kondisi awal ruangan = pembacaan logger terakhir <= t0;
-    - cuaca luar: terukur <= t0; jam sesudah t0 = placeholder persistensi 24 jam (seperti adaptor);
-    - bila pengukuran cuaca terakhir lebih tua dari max_weather_age_h -> WeatherUnavailableError.
+    - cuaca luar: terukur <= t0; jam sesudah t0 = ramalan `temp_forecaster(t0, steps)` bila diberikan
+      (mis. model fine-tuning AWS), selain itu placeholder persistensi 24 jam. Bila peramal gagal,
+      jatuh ke persistensi dan dicatat;
+    - bila pengukuran cuaca terakhir lebih tua dari max_weather_age_h -> WeatherUnavailableError;
+    - weather_delay_h: cuaca jam ke-t baru dianggap tersedia pada t + weather_delay_h (NASA POWER per jam
+      adalah rata-rata satu jam, jadi untuk jalur NASA dipakai 1 jam agar tidak ada data yang belum lengkap).
     Kembalian: setpoint langkah pertama, energi listrik HVAC terprediksi selama horizon, suhu ruang
     terprediksi pada akhir langkah pertama."""
     from datetime import timedelta, timezone
@@ -195,13 +201,24 @@ def make_mpc_recommender(measured_weather: pd.DataFrame, zone: str = "floor2_a",
 
     def _rec(t0: pd.Timestamp, obs: pd.DataFrame) -> dict | None:
         t0 = pd.Timestamp(t0)
-        past = mw.loc[:t0]
+        avail = t0 - pd.Timedelta(hours=weather_delay_h)            # batas data cuaca yang sudah lengkap
+        past = mw.loc[:avail]
         if past["outdoor_temp_c"].dropna().empty or \
                 (t0 - past["outdoor_temp_c"].dropna().index.max()) > pd.Timedelta(hours=max_weather_age_h):
-            raise WeatherUnavailableError(f"cuaca luar terukur <= {t0} tidak tersedia/terlalu lama")
+            raise WeatherUnavailableError(f"cuaca luar terukur <= {avail} tidak tersedia/terlalu lama")
         start = t0.ceil("1h")
         steps = pd.date_range(start, periods=horizon_h, freq="1h")
-        temp = _persistence(past["outdoor_temp_c"], steps, t0)
+        temp = _persistence(past["outdoor_temp_c"], steps, avail)
+        src_note = "persistensi 24 jam"
+        if temp_forecaster is not None:
+            try:
+                fc = temp_forecaster(avail, steps)
+                measured = past["outdoor_temp_c"].reindex(steps)        # jam yang sudah terukur tetap terukur
+                fc = measured.where(measured.notna() & (steps <= avail), fc)
+                if fc.notna().all():
+                    temp, src_note = fc.astype(float), getattr(temp_forecaster, "name", "peramal")
+            except Exception as e:  # noqa: BLE001
+                src_note = f"persistensi 24 jam (peramal gagal: {type(e).__name__})"
         rh = rh_source.rh_for_timestamps(past["outdoor_rh_pct"], steps, allow_persistence=True)[rh_source.RH_COLUMN]
         if temp.isna().any():
             raise WeatherUnavailableError("placeholder persistensi 24 jam tidak lengkap")
@@ -227,10 +244,12 @@ def make_mpc_recommender(measured_weather: pd.DataFrame, zone: str = "floor2_a",
         opt = r.comparison.get("optimized")
         elec = opt.series.get("hvac_electrical_kw", []) if opt else []
         zt = opt.series.get("zone_temp_c", []) if opt else []
+        zr = opt.series.get("zone_rh_pct", []) if opt else []
         sched = r.schedule.temperature_schedule
         return {"setpoint_rekomendasi": float(sched[0].temp_setpoint_c) if sched else np.nan,
                 "prediksi_energi_kwh": float(np.sum(elec)) if elec else np.nan,
                 "prediksi_suhu_ruang_c": float(zt[0]) if zt else np.nan,
-                "catatan": f"engine {backend}, status {r.status}"}
+                "prediksi_rh_saran_pct": float(zr[0]) if zr else np.nan,
+                "catatan": f"engine {backend}, status {r.status}, suhu luar: {src_note}"}
 
     return _rec

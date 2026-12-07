@@ -1,0 +1,142 @@
+[
+  {
+    "until": "2026-11-10 00:00:00",
+    "accepted": false,
+    "reason": "tidak lebih baik (lama 0.352 K, baru 0.361 K)",
+    "params_old": {
+      "thermal_tau_h": 2.4,
+      "mass_capacity_kwh_per_k": 20.8,
+      "mass_r_out_k_per_kw": 5.24,
+      "air_gain_fraction": 0.49
+    },
+    "params_new": {
+      "thermal_tau_h": 2.4,
+      "mass_capacity_kwh_per_k": 20.8,
+      "mass_r_out_k_per_kw": 5.24,
+      "air_gain_fraction": 0.49
+    },
+    "rmse_old_k": 0.3519020987968698,
+    "rmse_new_k": 0.3613504705287266,
+    "n_samples": 1341
+  },
+  {
+    "until": "2026-11-11 00:00:00",
+    "accepted": false,
+    "reason": "tidak lebih baik (lama 0.424 K, baru 0.417 K)",
+    "params_old": {
+      "thermal_tau_h": 2.4,
+      "mass_capacity_kwh_per_k": 20.8,
+      "mass_r_out_k_per_kw": 5.24,
+      "air_gain_fraction": 0.49
+    },
+    "params_new": {
+      "thermal_tau_h": 2.4,
+      "mass_capacity_kwh_per_k": 20.8,
+      "mass_r_out_k_per_kw": 5.24,
+      "air_gain_fraction": 0.49
+    },
+    "rmse_old_k": 0.42436282047241713,
+    "rmse_new_k": 0.41675546790868684,
+    "n_samples": 1341
+  },
+  {
+    "until": "2026-11-12 00:00:00",
+    "accepted": false,
+    "reason": "tidak lebih baik (lama 0.340 K, baru 0.333 K)",
+    "params_old": {
+      "thermal_tau_h": 2.4,
+      "mass_capacity_kwh_per_k": 20.8,
+      "mass_r_out_k_per_kw": 5.24,
+      "air_gain_fraction": 0.49
+    },
+    "params_new": {
+      "thermal_tau_h": 2.4,
+      "mass_capacity_kwh_per_k": 20.8,
+      "mass_r_out_k_per_kw": 5.24,
+      "air_gain_fraction": 0.49
+    },
+    "rmse_old_k": 0.3397839433940675,
+    "rmse_new_k": 0.3325908646114939,
+    "n_samples": 1341
+  },
+  {
+    "until": "2026-11-16 00:00:00",
+    "accepted": true,
+    "reason": "lebih baik: 0.489 -> 0.409 K",
+    "params_old": {
+      "thermal_tau_h": 2.4,
+      "mass_capacity_kwh_per_k": 20.8,
+      "mass_r_out_k_per_kw": 5.24,
+      "air_gain_fraction": 0.49
+    },
+    "params_new": {
+      "thermal_tau_h": 2.8799999999223136,
+      "mass_capacity_kwh_per_k": 16.640000000025516,
+      "mass_r_out_k_per_kw": 4.192000001301395,
+      "air_gain_fraction": 0.5879999999342753
+    },
+    "rmse_old_k": 0.48910558549306254,
+    "rmse_new_k": 0.4086149552233629,
+    "n_samples": 1341
+  },
+  {
+    "until": "2026-11-17 00:00:00",
+    "accepted": true,
+    "reason": "lebih baik: 0.404 -> 0.332 K",
+    "params_old": {
+      "thermal_tau_h": 2.8799999999223136,
+      "mass_capacity_kwh_per_k": 16.640000000025516,
+      "mass_r_out_k_per_kw": 4.192000001301395,
+      "air_gain_fraction": 0.5879999999342753
+    },
+    "params_new": {
+      "thermal_tau_h": 3.4559999999067177,
+      "mass_capacity_kwh_per_k": 18.97102518598655,
+      "mass_r_out_k_per_kw": 4.043674493901857,
+      "air_gain_fraction": 0.4703999999474203
+    },
+    "rmse_old_k": 0.4043409301288095,
+    "rmse_new_k": 0.3319072615968643,
+    "n_samples": 1341
+  },
+  {
+    "until": "2026-11-18 00:00:00",
+    "accepted": false,
+    "reason": "tidak lebih baik (lama 0.338 K, baru 0.340 K)",
+    "params_old": {
+      "thermal_tau_h": 3.4559999999067177,
+      "mass_capacity_kwh_per_k": 18.97102518598655,
+      "mass_r_out_k_per_kw": 4.043674493901857,
+      "air_gain_fraction": 0.4703999999474203
+    },
+    "params_new": {
+      "thermal_tau_h": 3.4559999999067177,
+      "mass_capacity_kwh_per_k": 18.97102518598655,
+      "mass_r_out_k_per_kw": 4.043674493901857,
+      "air_gain_fraction": 0.4703999999474203
+    },
+    "rmse_old_k": 0.3380714503054802,
+    "rmse_new_k": 0.3401783111008367,
+    "n_samples": 1341
+  },
+  {
+    "until": "2026-11-19 00:00:00",
+    "accepted": false,
+    "reason": "tidak lebih baik (lama 0.434 K, baru 0.440 K)",
+    "params_old": {
+      "thermal_tau_h": 3.4559999999067177,
+      "mass_capacity_kwh_per_k": 18.97102518598655,
+      "mass_r_out_k_per_kw": 4.043674493901857,
+      "air_gain_fraction": 0.4703999999474203
+    },
+    "params_new": {
+      "thermal_tau_h": 3.4559999999067177,
+      "mass_capacity_kwh_per_k": 18.97102518598655,
+      "mass_r_out_k_per_kw": 4.043674493901857,
+      "air_gain_fraction": 0.4703999999474203
+    },
+    "rmse_old_k": 0.43358209850202667,
+    "rmse_new_k": 0.4395977380932945,
+    "n_samples": 1341
+  }
+]

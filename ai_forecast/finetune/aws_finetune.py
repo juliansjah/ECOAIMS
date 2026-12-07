@@ -98,6 +98,30 @@ def load_aws_source(aws_csv, nasa_csv=None) -> tuple[pd.DataFrame, dict]:
     return df.sort_index(), info
 
 
+# ---------------------------------------------------------------- fold
+def finetune_folds(data: pd.DataFrame, task: str) -> dict:
+    """Fold fine-tuning dengan embargo = horizon maksimum di setiap batas (anti-bocor).
+
+    train   Jan-Okt 2025      melatih model sisa
+    val     Nov 2025          henti-dini model sisa
+    select  Des 2025          memilih model atau baseline per horizon
+    test    2026              uji, tidak pernah dilihat sebelumnya
+    Baris t0 yang targetnya (t0 + hmax) melewati batas fold berikutnya dibuang.
+    """
+    from ai_forecast.features.forecast_schema import HORIZONS
+    hmax = max(HORIZONS[task])
+    H = pd.Timedelta(hours=hmax)
+    b_val, b_sel = pd.Timestamp(f"{FT_YEAR}-11-01"), pd.Timestamp(f"{FT_YEAR}-12-01")
+    b_test = pd.Timestamp(f"{TEST_YEAR}-01-01")
+    idx = data.index
+    train = data[(idx.year == FT_YEAR) & (idx < b_val - H)]
+    val = data[(idx >= b_val) & (idx < b_sel - H)]
+    select = data[(idx >= b_sel) & (idx < b_test - H)]
+    test = data[idx.year == TEST_YEAR]
+    fine_tune = data[idx.isin(train.index.append(val.index).append(select.index))]
+    return {"train": train, "val": val, "select": select, "test": test, "fine_tune": fine_tune, "hmax": hmax}
+
+
 # ---------------------------------------------------------------- MOS
 def _design(pred: np.ndarray, hours: np.ndarray) -> np.ndarray:
     return np.column_stack([np.ones_like(pred), pred, np.sin(2 * np.pi * hours / 24), np.cos(2 * np.pi * hours / 24)])
@@ -153,14 +177,15 @@ def run(aws_csv, nasa_csv=None, models=MODELS, tasks=("nowcast", "dayahead"), mo
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     results, coefs = {"generated_at": datetime.now().isoformat(timespec="seconds"), "input_alignment": info,
-                      "fine_tune_year": FT_YEAR, "test_year": TEST_YEAR, "models": {}}, {}
+                      "fine_tune_year": FT_YEAR, "test_year": TEST_YEAR, "fold_embargo_h": "horizon maksimum task",
+                      "models": {}}, {}
     series = src[TARGETS["temp"].column]
     for task in tasks:
         data = build_dataset(src, task, "temp")
         fcols, tcols = feature_columns(task, "temp"), target_columns(task, "temp")
         hmax = len(tcols)
-        ft = data[(data.index.year == FT_YEAR) & (data.index <= pd.Timestamp(f"{FT_YEAR}-12-31 23:00") - pd.Timedelta(hours=hmax))]
-        te = data[data.index.year == TEST_YEAR]
+        folds = finetune_folds(data, task)
+        ft, te = folds["fine_tune"], folds["test"]
         # baseline jam-yang-sama-kemarin di AWS (pasangan sama)
         for name in models:
             mod = (model_modules or {}).get(name) or importlib.import_module(f"ai_forecast.models.{name}")
@@ -180,8 +205,9 @@ def run(aws_csv, nasa_csv=None, models=MODELS, tasks=("nowcast", "dayahead"), mo
             P_te = _predict(mod, bundle, te, data[data.index < te.index.min()])
             raw_y, raw_p, mos_p, res_p, base_p, h_coef, h_res = [], [], [], [], [], {}, {}
             # Jan-Okt 2025 = latih sisa, Nov 2025 = henti-dini, Des 2025 = pilih sumber per horizon.
-            is_sel = np.asarray(ft.index >= pd.Timestamp(f"{FT_YEAR}-12-01"))
-            is_val = np.asarray(ft.index >= pd.Timestamp(f"{FT_YEAR}-11-01")) & ~is_sel
+            is_sel = np.asarray(ft.index.isin(folds["select"].index))
+            is_val = np.asarray(ft.index.isin(folds["val"].index))
+            is_tr = np.asarray(ft.index.isin(folds["train"].index))
             hyb_p, choice = [], {}
             for k, col in enumerate(tcols, start=1):
                 tgt_ft = ft.index + pd.Timedelta(hours=k)
@@ -194,7 +220,7 @@ def run(aws_csv, nasa_csv=None, models=MODELS, tasks=("nowcast", "dayahead"), mo
                 Xf = np.column_stack([ft[fcols].to_numpy(float), P_ft[col].to_numpy(float)])
                 Xt = np.column_stack([te[fcols].to_numpy(float), P_te[col].to_numpy(float)])
                 resid_ft = ft[col].to_numpy(float) - P_ft[col].to_numpy(float)
-                resid_ft[is_sel] = np.nan                     # Des 2025 tidak dipakai melatih sisa
+                resid_ft[~(is_tr | is_val)] = np.nan          # Des 2025 dan jam embargo tidak dipakai melatih sisa
                 rm = fit_residual(Xf, resid_ft, is_val)
                 h_res[col] = rm
                 res_p.append(P_te[col].to_numpy(float) + rm.predict(Xt))
@@ -223,6 +249,7 @@ def run(aws_csv, nasa_csv=None, models=MODELS, tasks=("nowcast", "dayahead"), mo
             coefs.setdefault(name, {})[task] = h_coef
             import joblib
             joblib.dump({"base_model": name, "task": task, "feature_cols": fcols, "residual_models": h_res,
+                         "hybrid_choice": choice,
                          "fine_tune_year": FT_YEAR, "input_alignment": info},
                         out_dir / f"{name}_{task}_temp_residual.joblib")
     (out_dir / "finetune_results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")

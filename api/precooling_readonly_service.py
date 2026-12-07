@@ -88,6 +88,13 @@ class PrecoolingConfig:
             self.actuation_zones = []
 
 
+def _as_utc(dt: datetime) -> datetime:
+    """SQLite mengembalikan datetime tanpa zona waktu; anggap UTC supaya bisa dikurangi dengan now(UTC)."""
+    if isinstance(dt, datetime) and dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
 @dataclass
 class PrecoolingData:
     """Precooling data for a zone"""
@@ -112,7 +119,7 @@ class PrecoolingData:
             "fallback_strategy": self.fallback_strategy,
             "insufficient_history": self.insufficient_history,
             "is_stale": self.is_stale,
-            "data_age_seconds": (datetime.now(timezone.utc) - self.timestamp).total_seconds()
+            "data_age_seconds": (datetime.now(timezone.utc) - _as_utc(self.timestamp)).total_seconds()
         }
 
 
@@ -295,7 +302,7 @@ class PrecoolingReadOnlyService:
                     raise ValueError(f"No data found for zone {zone_id}")
                 
                 # Check if data is stale
-                data_age = datetime.now(timezone.utc) - reading.timestamp_utc
+                data_age = datetime.now(timezone.utc) - _as_utc(reading.timestamp_utc)
                 is_stale = data_age.total_seconds() > (self.config.stale_threshold_minutes * 60)
                 
                 if is_stale:
@@ -304,7 +311,7 @@ class PrecoolingReadOnlyService:
                 
                 return PrecoolingData(
                     zone_id=zone_id,
-                    timestamp=reading.timestamp_utc,
+                    timestamp=_as_utc(reading.timestamp_utc),
                     temperature_c=reading.zone_temp_c,
                     humidity_pct=reading.zone_rh_pct,
                     co2_ppm=reading.co2_ppm,
@@ -351,7 +358,7 @@ class PrecoolingReadOnlyService:
                 avg_co2 = statistics.mean(co2_values) if co2_values else None
                 
                 # Use most recent timestamp
-                latest_timestamp = max(r.timestamp_utc for r in readings)
+                latest_timestamp = max(_as_utc(r.timestamp_utc) for r in readings)
                 
                 return PrecoolingData(
                     zone_id=zone_id,

@@ -172,7 +172,7 @@ class CacheService:
         try:
             with os.fdopen(fd, 'w') as f:
                 f.write(snapshot_json)
-            os.rename(tmp_snapshot, snapshot_path)
+            os.replace(tmp_snapshot, snapshot_path)
         except Exception:
             if os.path.exists(tmp_snapshot):
                 os.unlink(tmp_snapshot)
@@ -184,7 +184,7 @@ class CacheService:
         try:
             with os.fdopen(fd, 'w') as f:
                 f.write(f"{data_hash}\n")
-            os.rename(tmp_sha256, sha256_path)
+            os.replace(tmp_sha256, sha256_path)
         except Exception:
             if os.path.exists(tmp_sha256):
                 os.unlink(tmp_sha256)
@@ -203,7 +203,7 @@ class CacheService:
         try:
             with os.fdopen(fd, 'w') as f:
                 json.dump(latest_data, f, indent=2)
-            os.rename(tmp_latest, latest_path)
+            os.replace(tmp_latest, latest_path)
         except Exception:
             if os.path.exists(tmp_latest):
                 os.unlink(tmp_latest)

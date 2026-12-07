@@ -1,0 +1,13 @@
+{
+  "key": "e7b08f14cd6f1ebe4fde39d61f95561ca414d1becdacdfc679ac20d8d41a3bc7:ff0a2498ed8bd2b02ef51e928c33bae2fe05f02cae25631d8f78b53c7209f2b0:14",
+  "ran_at": "2026-11-25T13:07:03",
+  "logger": "CHA01001_sampai_24Nov.XLS",
+  "weather": "S_2025_2026_ekstensi.csv",
+  "start": "2026-11-10",
+  "end": "2026-11-21",
+  "status": "ran",
+  "n_steps": 91,
+  "n_recommendations": 91,
+  "passes": true,
+  "catatan": ""
+}

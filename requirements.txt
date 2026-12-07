@@ -30,3 +30,4 @@ scikit-learn>=1.5.0
 # Memory monitoring
 psutil>=5.9.0
 passlib>=1.7.4,<2.0
+pytest-asyncio==0.24.0

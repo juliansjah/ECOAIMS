@@ -31,7 +31,7 @@ KRKE_BUILDING_AWS = {**KRKE_BUILDING, "thermal_tau_h": 3.03, "mass_capacity_kwh_
                      "mass_r_out_k_per_kw": 6.67, "air_gain_fraction": 0.97}
 
 KRKE_HVAC = {
-    "cooling_capacity_limit_kw": 21.1,   # 2 unit x 10,55 kW (CS 100 L1); tipe unit KRKE belum dipastikan (3.27)
+    "cooling_capacity_limit_kw": 16.0,   # survei 25 Nov: 6 unit Panasonic CS-PC9QKJ 1 PK (~2,67 kW/unit), R22, BMN 2014 (3.27)
     "max_setpoint_rate_c_per_h": 1.5,    # pembimbing: 1,0-1,5 °C/jam
 }
 
@@ -54,3 +54,32 @@ def apply_krke(service=None, zone_id: str = "floor2_a", weather_source: str = "n
     if not ok:
         raise ValueError(f"parameter KRKE ditolak validasi: {errs}")
     return svc.apply(zone_id)
+
+
+def main(argv=None) -> int:
+    """Simpan parameter KRKE ke konfigurasi tetap BE supaya tab Precooling (zona floor2_a) memakai ruang KRKE.
+
+        python -m precooling.krke_params --zone floor2_a --weather aws
+
+    Jalankan dari folder BE, lalu jalankan ulang BE. Batas nyaman 23-26 °C (Permenkes 48/2016) dan batas
+    setpoint 18-28 °C ikut tersimpan."""
+    import argparse
+    import json
+
+    ap = argparse.ArgumentParser(description=main.__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--zone", default="floor2_a")
+    ap.add_argument("--weather", default="aws", choices=["aws", "nasa"],
+                    help="aws = parameter untuk cuaca AWS BRIN (bawaan), nasa = untuk cuaca NASA POWER")
+    a = ap.parse_args(argv)
+    s = apply_krke(zone_id=a.zone, weather_source=a.weather)
+    print(json.dumps({"zone": a.zone, "weather": a.weather,
+                      "comfort_c": [s.comfort.minimum_indoor_temperature_c, s.comfort.maximum_indoor_temperature_c],
+                      "setpoint_c": [s.hvac.setpoint_lower_bound_c, s.hvac.setpoint_upper_bound_c],
+                      "max_rate_c_per_h": s.hvac.max_setpoint_rate_c_per_h,
+                      "floor_area_m2": s.building.floor_area_m2, "thermal_tau_h": s.building.thermal_tau_h},
+                     indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

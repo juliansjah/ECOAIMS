@@ -86,6 +86,7 @@ from api.routes.precooling_ai_api import router as precooling_ai_router
 from api.routes.optimization_advisory_api import router as optimization_advisory_router
 # AI Forecast 5 Model -- dashboard backtest (item 2.21)
 from api.routes.ai_forecast_dashboard import router as ai_forecast_dashboard_router
+from api.routes.l0_dashboard import router as l0_dashboard_router
 
 # Benchmarking v2 Dynamic Query, Snapshots & Regenerate API
 from api.reports.benchmarking.router import router as benchmarking_router, v1_router as benchmarking_v1_router
@@ -398,6 +399,8 @@ def create_app(
     app.include_router(optimization_advisory_router)
     # AI Forecast 5 Model -- dashboard backtest (item 2.21)
     app.include_router(ai_forecast_dashboard_router)
+    # L0 Shadow -- hasil tahap bayangan, read-only (tracker 3.30/3.42/3.46)
+    app.include_router(l0_dashboard_router)
     alert_manager = AlertManager()
 
     register_optimize_simple_route(app)

@@ -1,0 +1,18 @@
+{
+  "zone_id": "test_zone",
+  "readings": [
+    {
+      "id": 1,
+      "timestamp_utc": "2026-11-24T05:07:26.230044",
+      "zone_temp_c": 22.5,
+      "zone_rh_pct": 55.0,
+      "co2_ppm": 450.0,
+      "source": "test"
+    }
+  ],
+  "metadata": {
+    "reading_count": 1,
+    "time_range_start": "2026-11-23T05:07:26.236689+00:00",
+    "time_range_end": "2026-11-24T05:07:26.239731+00:00"
+  }
+}
