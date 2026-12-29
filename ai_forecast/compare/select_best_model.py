@@ -8,8 +8,11 @@ ditampilkan di halaman frontend).
 Membaca kelima artifacts/metrics_model*.json (fold TEST yang sama, evaluation.py yang sama) dan
 memilih model dengan ATURAN TETAP yang bisa diaudit -- tidak ada angka yang dihitung ulang:
 
+0. Fold pemilihan (revisi reviewer Des 2026): bawaan VALIDASI. Peringkat dihitung dari
+   val_mean_over_horizons di <model>/train_summary.json, sehingga fold TEST tetap tersegel dan hanya
+   dipakai untuk MELAPORKAN kinerja pemenang. Opsi --fold test hanya untuk membandingkan dengan cara lama.
 1. Pemenang per variabel (suhu, beban) -- dipakai MPC (strategi default "per_variable"):
-   - task acuan = dayahead (ramalan H+1..H+24 yang disuapkan ke MPC), metrik pooled di TEST;
+   - task acuan = dayahead (ramalan H+1..H+24 yang disuapkan ke MPC), metrik pada fold pemilihan;
    - tiap model diberi peringkat untuk MAE (kecil = baik), RMSE (kecil = baik), R2 (besar = baik);
    - skor = rata-rata ketiga peringkat; skor terkecil menang; seri -> MAE terkecil, lalu nomor model.
 2. Peramal tunggal (bila hanya boleh satu model untuk dua variabel, strategi "single"):
@@ -52,6 +55,22 @@ STRATEGIES = ("per_variable", "single")
 DEFAULT_STRATEGY = "per_variable"
 VAR_LABEL = {"temp": "suhu luar", "load": "beban listrik"}
 OUT_NAME = "model_selection.json"
+FOLDS = ("val", "test")
+DEFAULT_FOLD = "val"
+
+
+def _val_metrics(m: dict, task: str, variable: str) -> dict | None:
+    """Metrik VALIDASI (rata-rata horizon) dari <metrics_dir>/<model>/train_summary.json."""
+    if not m.get("_dir"):
+        return None
+    p = Path(m["_dir"]) / m["model_name"] / "train_summary.json"
+    if not p.exists():
+        return None
+    try:
+        s = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return (s.get(f"{task}_{variable}") or {}).get("val_mean_over_horizons")
 
 
 def _pooled(m: dict, task: str, variable: str) -> dict | None:
@@ -82,11 +101,16 @@ def _ranks(values: dict[str, float], order: str) -> dict[str, float]:
     return ranks
 
 
-def rank_variable(metrics: list[dict], variable: str, task: str = SELECTION_TASK) -> list[dict]:
-    """Tabel peringkat satu variabel: satu baris per model, urut dari yang terbaik."""
+def rank_variable(metrics: list[dict], variable: str, task: str = SELECTION_TASK,
+                  fold: str = DEFAULT_FOLD) -> list[dict]:
+    """Tabel peringkat satu variabel: satu baris per model, urut dari yang terbaik.
+    fold='val': peringkat dari metrik validasi; kolom test_* dan beats_baseline hanya laporan."""
+    if fold not in FOLDS:
+        raise ValueError(f"fold harus salah satu {FOLDS}")
     rows = {}
     for m in metrics:
-        p = _pooled(m, task, variable)
+        pt = _pooled(m, task, variable)
+        p = _val_metrics(m, task, variable) if fold == "val" else pt
         if not p or any(p.get(k) is None for k, _ in RANK_METRICS):
             continue
         mae_same, base = _seasonal(m, task, variable)
@@ -94,7 +118,8 @@ def rank_variable(metrics: list[dict], variable: str, task: str = SELECTION_TASK
             "model_number": m.get("model_number"),
             "model_name": m["model_name"],
             "algorithm": m.get("algorithm"),
-            "mae": p["mae"], "rmse": p["rmse"], "r2": p["r2"], "n": p.get("n"),
+            "mae": p["mae"], "rmse": p["rmse"], "r2": p["r2"], "n": p.get("n"), "fold": fold,
+            "test_mae": (pt or {}).get("mae"), "test_rmse": (pt or {}).get("rmse"), "test_r2": (pt or {}).get("r2"),
             "mae_on_baseline_pairs": mae_same,
             "baseline_seasonal_naive_mae": base,
             "beats_baseline": (mae_same is not None and base is not None and mae_same < base),
@@ -129,11 +154,11 @@ def single_forecaster(tables: dict[str, list[dict]]) -> list[dict]:
     return sorted(full, key=lambda d: (d["mean_relative_skill"], d["model_number"] or 99))
 
 
-def select(metrics: list[dict], strategy: str = DEFAULT_STRATEGY) -> dict:
+def select(metrics: list[dict], strategy: str = DEFAULT_STRATEGY, fold: str = DEFAULT_FOLD) -> dict:
     """Hasil pemilihan otomatis lengkap (dict siap JSON)."""
     if strategy not in STRATEGIES:
         raise ValueError(f"strategy harus salah satu {STRATEGIES}")
-    tables = {v: rank_variable(metrics, v) for v in VARIABLES}
+    tables = {v: rank_variable(metrics, v, fold=fold) for v in VARIABLES}
     single = single_forecaster(tables)
     winners = {}
     warnings = []
@@ -144,11 +169,12 @@ def select(metrics: list[dict], strategy: str = DEFAULT_STRATEGY) -> dict:
         w = rows[0]
         unit = TARGETS[v].unit
         winners[v] = {k: w[k] for k in ("model_name", "model_number", "algorithm", "mae", "rmse", "r2",
+                                        "test_mae", "test_rmse", "test_r2", "fold",
                                         "beats_baseline", "mae_on_baseline_pairs", "baseline_seasonal_naive_mae")}
         winners[v]["unit"] = unit
-        if not w["beats_baseline"]:
+        if not w["beats_baseline"] and w["mae_on_baseline_pairs"] is not None:
             warnings.append(
-                f"Ramalan {VAR_LABEL[v]}: model terbaik ({w['model_name']}, MAE {w['mae_on_baseline_pairs']:.3f} {unit}) "
+                f"Ramalan {VAR_LABEL[v]}: model terpilih ({w['model_name']}, MAE uji {w['mae_on_baseline_pairs']:.3f} {unit}) "
                 f"BELUM mengalahkan baseline jam-yang-sama-kemarin ({w['baseline_seasonal_naive_mae']:.3f} {unit}) "
                 "di pasangan test yang sama.")
     if strategy == "single" and single:
@@ -162,9 +188,11 @@ def select(metrics: list[dict], strategy: str = DEFAULT_STRATEGY) -> dict:
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "item": "2.21",
         "task_reference": SELECTION_TASK,
+        "selection_fold": fold,
         "rule": {
-            "per_variable": "rata-rata peringkat MAE (asc), RMSE (asc), R2 (desc) pada TEST dayahead pooled; "
-                            "seri -> MAE terkecil",
+            "per_variable": f"rata-rata peringkat MAE (asc), RMSE (asc), R2 (desc) pada fold {fold.upper()} dayahead; "
+                            "seri -> MAE terkecil; fold TEST hanya untuk laporan" if fold == "val" else
+                            "rata-rata peringkat MAE, RMSE, R2 pada TEST dayahead pooled (cara lama, hanya pembanding)",
             "single": "rata-rata skill relatif MAE/MAE seasonal-naive (pasangan sama) atas suhu & beban",
             "baseline_check": "pemenang dinyatakan layak bila MAE < MAE seasonal-naive di pasangan sama",
         },
@@ -181,11 +209,12 @@ def select(metrics: list[dict], strategy: str = DEFAULT_STRATEGY) -> dict:
 
 
 def format_summary(sel: dict) -> str:
-    lines = [f"Pemilihan model otomatis (item 2.21) -- strategi '{sel['strategy']}', acuan TEST {sel['task_reference']}"]
+    fold = sel.get("selection_fold", "test").upper()
+    lines = [f"Pemilihan model otomatis (item 2.21) -- strategi '{sel['strategy']}', dipilih di {fold} {sel['task_reference']}"]
     for v, w in sel["winners_per_variable"].items():
-        mark = "mengalahkan baseline" if w["beats_baseline"] else "BELUM mengalahkan baseline"
-        lines.append(f"  {VAR_LABEL[v]:<14}: {w['model_name']:<16} MAE {w['mae']:.3f} {w['unit']}, "
-                     f"RMSE {w['rmse']:.3f}, R2 {w['r2']:.3f}  ({mark})")
+        mark = "mengalahkan baseline di uji" if w["beats_baseline"] else "BELUM mengalahkan baseline di uji"
+        lines.append(f"  {VAR_LABEL[v]:<14}: {w['model_name']:<16} {fold} MAE {w['mae']:.3f} {w['unit']}, "
+                     f"uji MAE {w['test_mae']:.3f}, R2 uji {w['test_r2']:.3f}  ({mark})")
     lines.append(f"  peramal tunggal : {sel['single_forecaster']}")
     lines.append("  dipakai MPC     : " + ", ".join(f"{VAR_LABEL[v]} = {m}" for v, m in sel["models_for_mpc"].items()))
     for v, rows in sel["ranking"].items():
@@ -210,12 +239,14 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=None, help="folder keluaran (default artifacts/compare)")
     ap.add_argument("--strategy", choices=STRATEGIES, default=DEFAULT_STRATEGY)
     ap.add_argument("--strict", action="store_true", help="exit code 2 bila belum 5 model")
+    ap.add_argument("--fold", choices=FOLDS, default=DEFAULT_FOLD,
+                    help="fold untuk memilih model (bawaan val; test hanya pembanding cara lama)")
     args = ap.parse_args(argv)
     metrics = load_metrics(args.metrics_dir)
     if not metrics:
         print(f"Tidak ada metrics_model*.json di {args.metrics_dir}.")
         return 1
-    sel = select(metrics, args.strategy)
+    sel = select(metrics, args.strategy, args.fold)
     print(format_summary(sel))
     print(f"Disimpan: {write_selection(sel, args.out)}")
     if sel["missing_model_numbers"] and args.strict:

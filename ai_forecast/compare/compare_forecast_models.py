@@ -68,6 +68,7 @@ def load_metrics(metrics_dir: str | Path | None = None) -> list[dict]:
             warnings.warn(f"{p.name} bukan file metrics ai_forecast (tidak ada 'results'), dilewati")
             continue
         m["_file"] = p.name
+        m["_dir"] = str(d)
         found.append(m)
     found.sort(key=lambda m: (int(m.get("model_number", 99)), m["model_name"]))
     return found

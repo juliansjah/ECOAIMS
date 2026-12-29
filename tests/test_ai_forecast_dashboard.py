@@ -40,6 +40,11 @@ def _predictions(name: str, offset: float) -> pd.DataFrame:
 def art(tmp_path, monkeypatch):
     for m in FIVE:
         (tmp_path / f"metrics_{m['model_name']}.json").write_text(json.dumps(m), encoding="utf-8")
+        # metrik validasi (pemilihan bawaan di fold val) disamakan dengan metrik uji sintetis
+        (tmp_path / m["model_name"]).mkdir()
+        summ = {f"{t}_{v}": {"val_mean_over_horizons": m["results"][t][v]["pooled"]}
+                for t in fs.TASKS for v in fs.VARIABLES}
+        (tmp_path / m["model_name"] / "train_summary.json").write_text(json.dumps(summ), encoding="utf-8")
     (tmp_path / "predictions").mkdir()
     for i, name in enumerate(MODELS[:4]):  # model #5 sengaja tanpa file prediksi
         _predictions(name, 0.1 * (i + 1)).to_csv(tmp_path / "predictions" / f"predictions_{name}.csv.gz",

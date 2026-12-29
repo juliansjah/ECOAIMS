@@ -7,6 +7,7 @@ optimizer (jadwal baterai, peak shaving, swasembada PV), jadi gerbang (b) tetap 
 Cara yang sama dengan ramalan suhu AWS (ai_forecast/finetune/aws_finetune.py):
   - untuk tiap jam ke depan (h01..hH) dipilih model ATAU pembanding jam-sama-kemarin;
   - pilihan dibuat HANYA dari fold VALIDASI (data uji tidak disentuh saat memilih);
+  - model terbaik antar-model juga dipilih dari MAE hibrida di fold VALIDASI (revisi Des 2026), bukan di UJI;
   - hasil dinilai di fold UJI pada pasangan yang sama dengan pembanding (target dan pembanding ada).
 
 Keluaran: ai_forecast/artifacts/compare/hybrid_load.json (dibaca gerbang b2 di tab L0 Shadow).
@@ -120,7 +121,9 @@ def run(models=MODELS, tasks=TASKS, holidays=None, out_path: Path = OUT_PATH) ->
             B_te = baseline_predictions(series, ds.test.index, task, VARIABLE)["seasonal_naive"][tc]
             choice = choose_per_horizon(ds.val[tc], P_val, B_val)
             res = evaluate_hybrid(ds.test[tc], P_te, B_te, choice)
-            res.update(val_period=ds.period("val"), test_period=ds.period("test"))
+            rv = evaluate_hybrid(ds.val[tc], P_val, B_val, choice)
+            res.update(val_period=ds.period("val"), test_period=ds.period("test"),
+                       val_hybrid_mae=rv["hybrid_mae"], val_baseline_mae=rv["baseline_mae"], val_model_mae=rv["model_mae"])
             out["models"].setdefault(name, {})[task] = res
     out["best"] = best_per_task(out)
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
@@ -129,13 +132,16 @@ def run(models=MODELS, tasks=TASKS, holidays=None, out_path: Path = OUT_PATH) ->
 
 
 def best_per_task(result: dict) -> dict:
+    """Model terbaik per task dipilih dari MAE hibrida VALIDASI; angka UJI hanya dilaporkan."""
     best = {}
     for name, tasks in (result.get("models") or {}).items():
         for task, r in tasks.items():
-            if "hybrid_mae" not in r or not np.isfinite(r["hybrid_mae"]):
+            key = "val_hybrid_mae" if "val_hybrid_mae" in r else "hybrid_mae"
+            if key not in r or not np.isfinite(r[key]):
                 continue
-            if task not in best or r["hybrid_mae"] < best[task]["hybrid_mae"]:
-                best[task] = {"model": name, "hybrid_mae": r["hybrid_mae"], "baseline_mae": r["baseline_mae"],
+            if task not in best or r[key] < best[task]["selection_mae"]:
+                best[task] = {"model": name, "selection_mae": r[key], "selection_fold": key.split("_")[0] if key != "hybrid_mae" else "uji",
+                              "hybrid_mae": r["hybrid_mae"], "baseline_mae": r["baseline_mae"],
                               "model_mae": r["model_mae"], "hybrid_beats_baseline": r["hybrid_beats_baseline"],
                               "horizons_model": r["horizons_model"], "n_pairs": r["n_pairs"]}
     return best

@@ -48,3 +48,15 @@ def test_best_per_task_dan_markdown():
     res["best"] = best
     md = hl.to_markdown(res)
     assert "| model1_xgboost | 1.200 | 1.100 | 1.300 | ya | h01 |" in md and "bundle belum ada" in md
+
+
+def test_best_per_task_dipilih_dari_validasi():
+    # MLP lebih baik di UJI, tetapi XGBoost lebih baik di VALIDASI -> XGBoost yang dipilih (uji tersegel)
+    res = {"models": {
+        "model1_xgboost": {"nowcast": {"model_mae": 1.2, "hybrid_mae": 1.20, "baseline_mae": 1.3, "val_hybrid_mae": 0.9,
+                                       "hybrid_beats_baseline": True, "horizons_model": ["h01"], "n_pairs": 10}},
+        "model5_mlp": {"nowcast": {"model_mae": 1.1, "hybrid_mae": 1.05, "baseline_mae": 1.3, "val_hybrid_mae": 1.0,
+                                   "hybrid_beats_baseline": True, "horizons_model": ["h01"], "n_pairs": 10}}}}
+    best = hl.best_per_task(res)
+    assert best["nowcast"]["model"] == "model1_xgboost"
+    assert best["nowcast"]["selection_fold"] == "val" and best["nowcast"]["hybrid_mae"] == 1.20

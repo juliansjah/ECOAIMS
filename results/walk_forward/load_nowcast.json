@@ -1,0 +1,117 @@
+{
+ "variable": "load",
+ "task": "nowcast",
+ "source": "/home/claude/repo/ai_forecast/data/raw/demand_hioki/lt2_1783973803338 (2).xlsx",
+ "created": "2026-12-09T18:44:50",
+ "scheme": "rolling-origin, jendela latih membesar, embargo = horizon maksimum, valid hanya henti-dini, uji tersegel, hiperparameter tetap",
+ "folds": [
+  {
+   "fold": "fold 1",
+   "model": "lightgbm",
+   "test": "2026-06-08 16:00:00 -> 2026-06-15 12:00:00",
+   "train_end": "2026-06-01 11:00:00",
+   "val": "2026-06-01 18:00:00 -> 2026-06-08 09:00:00",
+   "mae": 1.5863007177497204,
+   "rmse": 1.954132908219279,
+   "n": 672,
+   "seconds": 0.6,
+   "mae_persistence": 1.686654708169263,
+   "mae_model_vs_persistence": 1.4935840597818069,
+   "mae_seasonal_naive": 1.7291813765922657,
+   "mae_model_vs_seasonal_naive": 1.5958555633780342
+  },
+  {
+   "fold": "fold 1",
+   "model": "mlp",
+   "test": "2026-06-08 16:00:00 -> 2026-06-15 12:00:00",
+   "train_end": "2026-06-01 11:00:00",
+   "val": "2026-06-01 18:00:00 -> 2026-06-08 09:00:00",
+   "mae": 2.0226444273278945,
+   "rmse": 2.5762276628602687,
+   "n": 672,
+   "seconds": 2.6,
+   "mae_persistence": 1.686654708169263,
+   "mae_model_vs_persistence": 2.0573658877373058,
+   "mae_seasonal_naive": 1.7291813765922657,
+   "mae_model_vs_seasonal_naive": 1.9940927976116285
+  },
+  {
+   "fold": "fold 2",
+   "model": "lightgbm",
+   "test": "2026-06-15 13:00:00 -> 2026-06-22 09:00:00",
+   "train_end": "2026-06-08 09:00:00",
+   "val": "2026-06-08 16:00:00 -> 2026-06-15 06:00:00",
+   "mae": 0.7599095181482605,
+   "rmse": 1.1220310789472738,
+   "n": 624,
+   "seconds": 0.5,
+   "mae_persistence": 1.7257053049980324,
+   "mae_model_vs_persistence": 0.6815952119778012,
+   "mae_seasonal_naive": 1.2141132059800666,
+   "mae_model_vs_seasonal_naive": 0.8093996429417049
+  },
+  {
+   "fold": "fold 2",
+   "model": "mlp",
+   "test": "2026-06-15 13:00:00 -> 2026-06-22 09:00:00",
+   "train_end": "2026-06-08 09:00:00",
+   "val": "2026-06-08 16:00:00 -> 2026-06-15 06:00:00",
+   "mae": 1.2727911889449848,
+   "rmse": 1.6891150978377178,
+   "n": 624,
+   "seconds": 3.5,
+   "mae_persistence": 1.7257053049980324,
+   "mae_model_vs_persistence": 1.1968060591312895,
+   "mae_seasonal_naive": 1.2141132059800666,
+   "mae_model_vs_seasonal_naive": 1.3551484523151807
+  },
+  {
+   "fold": "fold 3",
+   "model": "lightgbm",
+   "test": "2026-06-22 10:00:00 -> 2026-06-29 07:00:00",
+   "train_end": "2026-06-15 06:00:00",
+   "val": "2026-06-15 13:00:00 -> 2026-06-22 03:00:00",
+   "mae": 1.4198250954966893,
+   "rmse": 1.7989081223234484,
+   "n": 675,
+   "seconds": 0.4,
+   "mae_persistence": 1.8474234961265492,
+   "mae_model_vs_persistence": 1.2532069096331773,
+   "mae_seasonal_naive": 1.673581242464432,
+   "mae_model_vs_seasonal_naive": 1.4639982739845774
+  },
+  {
+   "fold": "fold 3",
+   "model": "mlp",
+   "test": "2026-06-22 10:00:00 -> 2026-06-29 07:00:00",
+   "train_end": "2026-06-15 06:00:00",
+   "val": "2026-06-15 13:00:00 -> 2026-06-22 03:00:00",
+   "mae": 1.6134178704817395,
+   "rmse": 2.291135421748849,
+   "n": 675,
+   "seconds": 3.2,
+   "mae_persistence": 1.8474234961265492,
+   "mae_model_vs_persistence": 1.3109436964238106,
+   "mae_seasonal_naive": 1.673581242464432,
+   "mae_model_vs_seasonal_naive": 1.586810191803534
+  }
+ ],
+ "summary": {
+  "lightgbm": {
+   "mae_mean": 1.25534511046489,
+   "mae_std": 0.35685744380796347,
+   "seasonal_naive_mean": 1.5389586083455882,
+   "persistence_mean": 1.753261169764615,
+   "folds": 3,
+   "folds_beat_seasonal_naive": 3
+  },
+  "mlp": {
+   "mae_mean": 1.6362844955848728,
+   "mae_std": 0.3065530206299716,
+   "seasonal_naive_mean": 1.5389586083455882,
+   "persistence_mean": 1.753261169764615,
+   "folds": 3,
+   "folds_beat_seasonal_naive": 1
+  }
+ }
+}

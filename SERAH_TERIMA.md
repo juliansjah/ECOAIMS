@@ -1,6 +1,6 @@
 # Serah Terima ECO-AIMS (Mahasiswa A, Harun Arrosyid)
 
-Dokumen ini untuk tim ECO-AIMS yang melanjutkan bagian peramalan AI, MPC *precooling*, dan tahap L0, L1, dan L2 di ruang KRKE Gedung 625. Semua perintah dijalankan dari folder BE setelah venv aktif.
+Dokumen ini untuk tim ECO-AIMS yang melanjutkan bagian peramalan AI, MPC *precooling*, dan tahap L0, L1, dan L2 di ruang AOE-Genesys Gedung 625. Semua perintah dijalankan dari folder BE setelah venv aktif.
 
 ```powershell
 cd "D:\BRIN ECOAIMS\ECOAIMS_Adv_BE-v-4"
@@ -76,11 +76,35 @@ python -m pytest -q tests\test_l2_simulasi.py tests\test_l1_advisory.py tests\te
 python -m ai_forecast.audit.leakage_audit --aws <aws csv> --nasa <nasa csv> --logger <berkas logger>
 ```
 
+Pemilihan model memakai data validasi, sedangkan data uji disegel dan hanya untuk melaporkan galat akhir (revisi Desember 2026). Ramalan beban hibrida juga memilih model antar-model dari MAE validasi.
+
+```powershell
+python -m ai_forecast.compare.select_best_model              # bawaan --fold val
+python -m ai_forecast.compare.hybrid_load
+```
+
+Validasi *rolling-origin* (*walk-forward*) untuk melihat kestabilan galat. Hasil ada di `results\walk_forward\` (JSON per variabel dan tugas, serta `ringkasan.md`). Hiperparameter tidak diubah dan hasilnya tidak dipakai untuk memilih model.
+
+```powershell
+python -m ai_forecast.compare.walk_forward --variable temp --task nowcast --models lightgbm,mlp
+python -m ai_forecast.compare.walk_forward --variable temp --task dayahead --models mlp
+python -m ai_forecast.compare.walk_forward --variable load --task nowcast --models lightgbm,mlp
+python -m ai_forecast.compare.walk_forward --variable load --task dayahead --models lightgbm,mlp
+```
+
+Evaluasi lengkap dan uji statistik (revisi Desember 2026). Hasil ada di `results\evaluasi\`.
+
+```powershell
+python -m ai_forecast.compare.evaluasi_ramalan
+python -m shadow.evaluasi_model_ruang --logger "D:\BRIN ECOAIMS\dataset\logger_live\CHA01001_sampai_24Nov.XLS" --weather "D:\BRIN ECOAIMS\dataset\S_2025_2026_ekstensi.csv" --l0 results\l0_live_krke\l0_live.csv
+python -m shadow.evaluasi_kpi_mpc --logger "D:\BRIN ECOAIMS\dataset\logger_live\CHA01001_sampai_24Nov.XLS" --weather "D:\BRIN ECOAIMS\dataset\nasa_l0_live\nasa_l0_live_krke.csv" --ac-log "D:\BRIN ECOAIMS\dataset\formulir_ob_ac.csv" --decisions results\l1\decisions.csv --uji26 results\uji26\per_hari.csv
+```
+
 ## 6. Keterbatasan dan saran lanjutan
 
-1. Penghematan energi belum bisa dibuktikan. Data HIOKI adalah beban gabungan gedung, sehingga perlu submeter khusus AC.
+1. Penghematan energi belum bisa dibuktikan. Selisih energi MPC terhadap rencana OB di `kpi_mpc.json` adalah prediksi model. Data HIOKI adalah beban gabungan gedung, sehingga perlu submeter khusus AC.
 2. Ramalan beban *day-ahead* belum mengalahkan pembanding dan belum dipakai untuk keputusan.
-3. Lingkup gerbang hanya ruang KRKE. Zona lain perlu *logger* sendiri.
+3. Lingkup gerbang hanya ruang AOE-Genesys. Zona lain perlu *logger* sendiri.
 4. Fitur MPC adaptif (RLS) baru diuji pada simulasi dan data *logger* yang sudah terekam (`control\adaptive_mpc.py`, `results\adaptive_l2`).
 5. Ramalan PV, angin, dan BESS adalah bagian Mahasiswa B.
 

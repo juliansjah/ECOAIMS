@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-25T09:04:38",
+  "generated_at": "2026-12-10T10:39:25",
   "variable": "load",
   "source": "D:\\BRIN ECOAIMS\\ECOAIMS_Adv_BE-v-4\\ai_forecast\\data\\raw\\demand_hioki\\lt2_1783973803338 (2).xlsx",
   "selection_fold": "validasi",
@@ -30,7 +30,10 @@
         "model_beats_baseline": true,
         "hybrid_beats_baseline": true,
         "val_period": "2026-06-08 16:00:00 -> 2026-06-18 17:00:00 (210 baris)",
-        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (202 baris)"
+        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (202 baris)",
+        "val_hybrid_mae": 0.9658724761900513,
+        "val_baseline_mae": 1.8096979565443971,
+        "val_model_mae": 0.9658724761900513
       },
       "dayahead": {
         "n_pairs": 3255,
@@ -92,7 +95,10 @@
         "model_beats_baseline": false,
         "hybrid_beats_baseline": false,
         "val_period": "2026-06-08 16:00:00 -> 2026-06-17 23:00:00 (224 baris)",
-        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (248 baris)"
+        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (248 baris)",
+        "val_hybrid_mae": 1.4076083811123454,
+        "val_baseline_mae": 1.790984718966789,
+        "val_model_mae": 1.4076083811123454
       }
     },
     "model2_lightgbm": {
@@ -120,7 +126,10 @@
         "model_beats_baseline": true,
         "hybrid_beats_baseline": true,
         "val_period": "2026-06-08 16:00:00 -> 2026-06-18 17:00:00 (210 baris)",
-        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (202 baris)"
+        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (202 baris)",
+        "val_hybrid_mae": 1.0008357888595987,
+        "val_baseline_mae": 1.8096979565443971,
+        "val_model_mae": 1.0008357888595987
       },
       "dayahead": {
         "n_pairs": 3255,
@@ -182,7 +191,10 @@
         "model_beats_baseline": false,
         "hybrid_beats_baseline": false,
         "val_period": "2026-06-08 16:00:00 -> 2026-06-17 23:00:00 (224 baris)",
-        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (248 baris)"
+        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (248 baris)",
+        "val_hybrid_mae": 1.342152880989345,
+        "val_baseline_mae": 1.790984718966789,
+        "val_model_mae": 1.342152880989345
       }
     },
     "model3_lstm": {
@@ -210,7 +222,10 @@
         "model_beats_baseline": false,
         "hybrid_beats_baseline": false,
         "val_period": "2026-06-08 16:00:00 -> 2026-06-18 17:00:00 (210 baris)",
-        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (202 baris)"
+        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (202 baris)",
+        "val_hybrid_mae": 1.4367827096125363,
+        "val_baseline_mae": 1.8096979565443971,
+        "val_model_mae": 1.4367827096125363
       },
       "dayahead": {
         "n_pairs": 3255,
@@ -264,7 +279,10 @@
         "model_beats_baseline": false,
         "hybrid_beats_baseline": false,
         "val_period": "2026-06-08 16:00:00 -> 2026-06-17 23:00:00 (224 baris)",
-        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (248 baris)"
+        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (248 baris)",
+        "val_hybrid_mae": 1.742056666546858,
+        "val_baseline_mae": 1.790984718966789,
+        "val_model_mae": 1.7521378237997314
       }
     },
     "model4_prophet": {
@@ -292,7 +310,10 @@
         "model_beats_baseline": true,
         "hybrid_beats_baseline": true,
         "val_period": "2026-06-08 16:00:00 -> 2026-06-18 17:00:00 (210 baris)",
-        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (202 baris)"
+        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (202 baris)",
+        "val_hybrid_mae": 1.2035954425512834,
+        "val_baseline_mae": 1.8096979565443971,
+        "val_model_mae": 1.2035954425512834
       },
       "dayahead": {
         "n_pairs": 3255,
@@ -343,7 +364,10 @@
         "model_beats_baseline": false,
         "hybrid_beats_baseline": false,
         "val_period": "2026-06-08 16:00:00 -> 2026-06-17 23:00:00 (224 baris)",
-        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (248 baris)"
+        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (248 baris)",
+        "val_hybrid_mae": 1.6551629815161846,
+        "val_baseline_mae": 1.790984718966789,
+        "val_model_mae": 1.719718996890154
       }
     },
     "model5_mlp": {
@@ -369,7 +393,10 @@
         "model_beats_baseline": false,
         "hybrid_beats_baseline": false,
         "val_period": "2026-06-08 16:00:00 -> 2026-06-18 17:00:00 (210 baris)",
-        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (202 baris)"
+        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (202 baris)",
+        "val_hybrid_mae": 1.477777174489099,
+        "val_baseline_mae": 1.8096979565443971,
+        "val_model_mae": 1.5035162486417852
       },
       "dayahead": {
         "n_pairs": 3255,
@@ -422,16 +449,21 @@
         "model_beats_baseline": false,
         "hybrid_beats_baseline": false,
         "val_period": "2026-06-08 16:00:00 -> 2026-06-17 23:00:00 (224 baris)",
-        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (248 baris)"
+        "test_period": "2026-06-19 00:00:00 -> 2026-06-29 07:00:00 (248 baris)",
+        "val_hybrid_mae": 1.679793011238187,
+        "val_baseline_mae": 1.790984718966789,
+        "val_model_mae": 1.7276199047332907
       }
     }
   },
   "best": {
     "nowcast": {
-      "model": "model2_lightgbm",
-      "hybrid_mae": 1.1498602362987018,
+      "model": "model1_xgboost",
+      "selection_mae": 0.9658724761900513,
+      "selection_fold": "val",
+      "hybrid_mae": 1.1590962751100014,
       "baseline_mae": 1.3137613276337037,
-      "model_mae": 1.1498602362987018,
+      "model_mae": 1.1590962751100014,
       "hybrid_beats_baseline": true,
       "horizons_model": [
         "h01",
@@ -444,10 +476,12 @@
       "n_pairs": 825
     },
     "dayahead": {
-      "model": "model4_prophet",
-      "hybrid_mae": 1.4301732397240923,
+      "model": "model2_lightgbm",
+      "selection_mae": 1.342152880989345,
+      "selection_fold": "val",
+      "hybrid_mae": 1.6860544619688496,
       "baseline_mae": 1.325375723868271,
-      "model_mae": 1.678995906917268,
+      "model_mae": 1.6860544619688496,
       "hybrid_beats_baseline": false,
       "horizons_model": [
         "h01",
@@ -456,6 +490,17 @@
         "h04",
         "h05",
         "h06",
+        "h07",
+        "h08",
+        "h09",
+        "h10",
+        "h11",
+        "h12",
+        "h13",
+        "h14",
+        "h15",
+        "h16",
+        "h17",
         "h18",
         "h19",
         "h20",

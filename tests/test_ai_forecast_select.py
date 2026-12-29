@@ -45,14 +45,14 @@ FIVE = [
 
 
 def test_per_variable_winners_follow_rank_rule():
-    sel = sb.select(FIVE)
+    sel = sb.select(FIVE, fold="test")
     assert sel["models_for_mpc"] == {"temp": "model5_mlp", "load": "model4_prophet"}
     assert sel["winners_per_variable"]["temp"]["beats_baseline"] is True
     assert sel["winners_per_variable"]["load"]["beats_baseline"] is False
 
 
 def test_rank_scores_are_mean_of_three_ranks():
-    rows = sb.rank_variable(FIVE, "temp")
+    rows = sb.rank_variable(FIVE, "temp", fold="test")
     best = rows[0]
     assert best["model_name"] == "model5_mlp"
     assert best["score"] == pytest.approx((best["rank_mae"] + best["rank_rmse"] + best["rank_r2"]) / 3)
@@ -61,13 +61,13 @@ def test_rank_scores_are_mean_of_three_ranks():
 
 
 def test_warning_when_winner_does_not_beat_baseline():
-    sel = sb.select(FIVE)
+    sel = sb.select(FIVE, fold="test")
     assert any("beban listrik" in w and "BELUM" in w for w in sel["warnings"])
     assert not any("suhu luar" in w for w in sel["warnings"])
 
 
 def test_single_strategy_uses_relative_skill():
-    sel = sb.select(FIVE, "single")
+    sel = sb.select(FIVE, "single", fold="test")
     assert sel["single_forecaster"] == "model2_lightgbm"
     assert sel["models_for_mpc"] == {"temp": "model2_lightgbm", "load": "model2_lightgbm"}
     top = sel["ranking_single"][0]
@@ -76,27 +76,65 @@ def test_single_strategy_uses_relative_skill():
 
 def test_unknown_strategy_rejected():
     with pytest.raises(ValueError):
-        sb.select(FIVE, "terserah")
+        sb.select(FIVE, "terserah", fold="test")
 
 
 def test_tie_broken_by_mae_then_model_number():
     a = _metrics(1, "model_a", (0.5, 0.6, 0.9, 0.5), (1.0, 1.0, 0.9, 1.0))
     b = _metrics(2, "model_b", (0.5, 0.6, 0.9, 0.5), (1.0, 1.0, 0.9, 1.0))
-    rows = sb.rank_variable([b, a], "temp")
+    rows = sb.rank_variable([b, a], "temp", fold="test")
     assert [r["model_name"] for r in rows] == ["model_a", "model_b"]
 
 
 def test_incomplete_set_gives_warning_but_still_selects():
-    sel = sb.select(FIVE[:3])
+    sel = sb.select(FIVE[:3], fold="test")
     assert sel["missing_model_numbers"] == [4, 5]
     assert sel["warnings"][0].startswith("Belum lengkap")
     assert sel["models_for_mpc"]["temp"] in {"model1_xgboost", "model2_lightgbm", "model3_lstm"}
 
 
 def test_write_selection_roundtrip(tmp_path):
-    sel = sb.select(FIVE)
+    sel = sb.select(FIVE, fold="test")
     path = sb.write_selection(sel, tmp_path)
     assert path.name == sb.OUT_NAME
     again = json.loads(path.read_text(encoding="utf-8"))
     assert again["models_for_mpc"] == sel["models_for_mpc"]
     assert again["item"] == "2.21"
+
+
+# --- revisi Des 2026: pemilihan bawaan di fold VALIDASI, fold uji tersegel -----------------------------
+def _with_val(tmp_path, val_mae):
+    """Salin FIVE dan tulis train_summary.json (metrik validasi) per model di tmp_path."""
+    out = []
+    for m in FIVE:
+        m = json.loads(json.dumps(m))
+        m["_dir"] = str(tmp_path)
+        d = tmp_path / m["model_name"]
+        d.mkdir(exist_ok=True)
+        summ = {}
+        for task in fs.TASKS:
+            for v in ("temp", "load"):
+                mae = val_mae[m["model_name"]][v]
+                summ[f"{task}_{v}"] = {"val_mean_over_horizons": {"mae": mae, "rmse": mae * 1.3, "r2": 1 - mae / 10}}
+        (d / "train_summary.json").write_text(json.dumps(summ), encoding="utf-8")
+        out.append(m)
+    return out
+
+
+def test_default_fold_is_validation_and_ignores_test(tmp_path):
+    # di VALIDASI XGBoost terbaik untuk suhu dan LightGBM untuk beban, berlawanan dengan urutan di UJI
+    val = {"model1_xgboost": {"temp": 0.40, "load": 1.6}, "model2_lightgbm": {"temp": 0.45, "load": 1.4},
+           "model3_lstm": {"temp": 0.47, "load": 2.2}, "model4_prophet": {"temp": 0.77, "load": 1.7},
+           "model5_mlp": {"temp": 0.46, "load": 1.8}}
+    metrics = _with_val(tmp_path, val)
+    sel = sb.select(metrics)
+    assert sel["selection_fold"] == "val"
+    assert sel["models_for_mpc"] == {"temp": "model1_xgboost", "load": "model2_lightgbm"}
+    # angka uji tetap dilaporkan untuk pemenang, tetapi tidak menentukan pemenang
+    assert sel["winners_per_variable"]["temp"]["test_mae"] == pytest.approx(0.469)
+    assert sel["winners_per_variable"]["temp"]["mae"] == pytest.approx(0.40)
+
+
+def test_validation_fold_without_summary_selects_nothing():
+    sel = sb.select(FIVE)
+    assert sel["models_for_mpc"] == {}

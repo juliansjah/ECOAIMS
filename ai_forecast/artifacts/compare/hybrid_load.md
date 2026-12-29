@@ -1,4 +1,4 @@
-# Ramalan beban hibrida per horizon -- 2026-11-25T09:04:38
+# Ramalan beban hibrida per horizon -- 2026-12-10T10:39:25
 
 Pilihan per horizon dari fold validasi, nilai di fold uji pada pasangan yang sama dengan pembanding. MAE dalam kW.
 

@@ -1,0 +1,94 @@
+{
+ "variable": "temp",
+ "task": "dayahead",
+ "source": "/home/claude/repo/ai_forecast/data/S_2006_2024.csv",
+ "created": "2026-12-09T19:26:44",
+ "scheme": "rolling-origin, jendela latih membesar, embargo = horizon maksimum, valid hanya henti-dini, uji tersegel, hiperparameter tetap",
+ "folds": [
+  {
+   "fold": "uji 2020",
+   "model": "mlp",
+   "test": "2020-01-01 00:00:00 -> 2020-12-31 23:00:00",
+   "train_end": "2018-12-30 23:00:00",
+   "val": "2019-01-01 00:00:00 -> 2019-12-30 23:00:00",
+   "mae": 0.4568391548616917,
+   "rmse": 0.6407244382944159,
+   "n": 210816,
+   "seconds": 228.6,
+   "mae_persistence": 2.5244839101396477,
+   "mae_model_vs_persistence": 0.4568391548616917,
+   "mae_seasonal_naive": 0.6621155415148755,
+   "mae_model_vs_seasonal_naive": 0.4568391548616917
+  },
+  {
+   "fold": "uji 2021",
+   "model": "mlp",
+   "test": "2021-01-01 00:00:00 -> 2021-12-31 23:00:00",
+   "train_end": "2019-12-30 23:00:00",
+   "val": "2020-01-01 00:00:00 -> 2020-12-30 23:00:00",
+   "mae": 0.44603804724142315,
+   "rmse": 0.6125039193112852,
+   "n": 210240,
+   "seconds": 279.4,
+   "mae_persistence": 2.4991240487062405,
+   "mae_model_vs_persistence": 0.44603804724142315,
+   "mae_seasonal_naive": 0.6595530346270928,
+   "mae_model_vs_seasonal_naive": 0.44603804724142315
+  },
+  {
+   "fold": "uji 2022",
+   "model": "mlp",
+   "test": "2022-01-01 00:00:00 -> 2022-12-31 23:00:00",
+   "train_end": "2020-12-30 23:00:00",
+   "val": "2021-01-01 00:00:00 -> 2021-12-30 23:00:00",
+   "mae": 0.44019921082515534,
+   "rmse": 0.6023869623792009,
+   "n": 210240,
+   "seconds": 302.9,
+   "mae_persistence": 2.4950489916286154,
+   "mae_model_vs_persistence": 0.44019921082515534,
+   "mae_seasonal_naive": 0.6360907534246577,
+   "mae_model_vs_seasonal_naive": 0.44019921082515534
+  },
+  {
+   "fold": "uji 2023",
+   "model": "mlp",
+   "test": "2023-01-01 00:00:00 -> 2023-12-31 23:00:00",
+   "train_end": "2021-12-30 23:00:00",
+   "val": "2022-01-01 00:00:00 -> 2022-12-30 23:00:00",
+   "mae": 0.43079569362061276,
+   "rmse": 0.5824649152949085,
+   "n": 210240,
+   "seconds": 286.7,
+   "mae_persistence": 2.9986133942161337,
+   "mae_model_vs_persistence": 0.43079569362061276,
+   "mae_seasonal_naive": 0.57758599695586,
+   "mae_model_vs_seasonal_naive": 0.43079569362061276
+  },
+  {
+   "fold": "uji 2024",
+   "model": "mlp",
+   "test": "2024-01-01 00:00:00 -> 2024-12-31 22:00:00",
+   "train_end": "2022-12-30 23:00:00",
+   "val": "2023-01-01 00:00:00 -> 2023-12-30 23:00:00",
+   "mae": 0.4690459890120291,
+   "rmse": 0.6380561308526447,
+   "n": 210516,
+   "seconds": 242.1,
+   "mae_persistence": 2.7816301848790594,
+   "mae_model_vs_persistence": 0.4690459890120291,
+   "mae_seasonal_naive": 0.6176666856675977,
+   "mae_model_vs_seasonal_naive": 0.4690459890120291
+  }
+ ],
+ "summary": {
+  "mlp": {
+   "mae_mean": 0.4485836191121824,
+   "mae_std": 0.01326688346369244,
+   "seasonal_naive_mean": 0.6306024024380167,
+   "persistence_mean": 2.6597801059139394,
+   "folds": 5,
+   "folds_beat_seasonal_naive": 5
+  }
+ }
+}
